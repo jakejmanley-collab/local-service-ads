@@ -448,17 +448,16 @@ export default function JobPricingEstimatorPage() {
             {/* Upsell */}
             <div className="bg-amber-400/10 border border-amber-400/30 rounded-2xl px-6 py-6 text-center">
               <p className="text-amber-300 font-semibold mb-2">
-                Customers are already searching for your trade in your city.
+                Got the job? Send a pro estimate.
               </p>
               <p className="text-zinc-400 text-sm mb-5">
-                A website puts you in front of them on Google — so you get calls
-                without posting every day.
+                Make a clean, branded estimate in 2 minutes. Your customer can approve it online. Free.
               </p>
               <a
-                href="/upgrade-offer"
+                href="/estimate-maker"
                 className="inline-block bg-amber-400 hover:bg-amber-300 text-zinc-900 font-bold px-6 py-3 rounded-xl text-sm transition-colors"
               >
-                See how it works →
+                Make a Free Estimate &rarr;
               </a>
             </div>
           </div>

@@ -533,17 +533,16 @@ export default function BeforeAfterToolPage() {
             {/* Upsell */}
             <div className="mt-6 bg-amber-400/10 border border-amber-400/30 rounded-2xl px-6 py-5 text-center">
               <p className="text-amber-300 font-semibold mb-1">
-                Turn your best before &amp; after into a customer magnet.
+                Got the job? Send a pro estimate.
               </p>
               <p className="text-zinc-400 text-sm mb-4">
-                A website showcases your work 24/7 — so customers find you from
-                Google, not just scrolling Facebook.
+                Make a clean, branded estimate in 2 minutes. Your customer can approve it online. Free.
               </p>
               <Link
-                href="/upgrade-offer"
+                href="/estimate-maker"
                 className="inline-block bg-amber-400 hover:bg-amber-300 text-zinc-900 font-bold px-6 py-3 rounded-xl text-sm transition-colors"
               >
-                See how it works &rarr;
+                Make a Free Estimate &rarr;
               </Link>
             </div>
           </div>
@@ -553,18 +552,17 @@ export default function BeforeAfterToolPage() {
         {!resultDataUrl && (
           <div className="mt-8 bg-amber-400/10 border border-amber-400/30 rounded-2xl px-6 py-5 text-center">
             <p className="text-amber-300 font-semibold mb-1">
-              Turn your best before &amp; after into a customer magnet.
-            </p>
+                Got the job? Send a pro estimate.
+              </p>
             <p className="text-zinc-400 text-sm mb-4">
-              A website showcases your work 24/7 — so customers find you from
-              Google, not just scrolling Facebook.
-            </p>
+                Make a clean, branded estimate in 2 minutes. Your customer can approve it online. Free.
+              </p>
             <Link
-              href="/upgrade-offer"
+              href="/estimate-maker"
               className="inline-block bg-amber-400 hover:bg-amber-300 text-zinc-900 font-bold px-6 py-3 rounded-xl text-sm transition-colors"
             >
-              See how it works &rarr;
-            </Link>
+                Make a Free Estimate &rarr;
+              </Link>
           </div>
         )}
       </section>

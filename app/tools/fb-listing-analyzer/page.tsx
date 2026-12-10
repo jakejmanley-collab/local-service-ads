@@ -326,17 +326,16 @@ export default function FbListingAnalyzerPage() {
             {/* Upsell */}
             <div className="bg-amber-400/10 border border-amber-400/30 rounded-2xl px-6 py-7 text-center">
               <h3 className="text-white font-bold text-lg mb-2">
-                Stop rewriting listings. Get customers finding you automatically.
+                Got the job? Send a pro estimate.
               </h3>
               <p className="text-zinc-400 text-sm mb-5 max-w-sm mx-auto leading-relaxed">
-                A professional website puts you in front of buyers who are
-                already searching for your service — no posting, no guessing.
+                Make a clean, branded estimate in 2 minutes. Your customer can approve it online. Free.
               </p>
               <Link
-                href="/upgrade-offer"
+                href="/estimate-maker"
                 className="inline-block bg-amber-400 hover:bg-amber-300 text-zinc-900 font-bold px-7 py-3 rounded-xl text-sm transition-colors"
               >
-                See how it works
+                Make a Free Estimate &rarr;
               </Link>
             </div>
           </div>

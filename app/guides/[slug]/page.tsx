@@ -17,8 +17,9 @@ export async function generateMetadata({ params }: { params: { slug: string } })
   const { data: page } = await supabase.from('seo_articles').select('*').eq('slug', params.slug).eq('site_tag', 'aretifi').single();
   if (!page) return { title: 'Page Not Found' };
   return { 
-    title: `${page.title}`, 
-    description: page.description 
+    title: `${page.title}`,
+    description: page.description,
+    alternates: { canonical: `/guides/${params.slug}` },
   };
 }
 

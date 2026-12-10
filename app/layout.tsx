@@ -1,18 +1,17 @@
 import type { Metadata } from 'next';
 import Link from 'next/link';
+import { Analytics } from '@vercel/analytics/react';
 import './globals.css';
 
-// Fixed Metadata: Added metadataBase and canonical for SEO indexing
+// No site-wide canonical here: each page sets its own. A canonical in the root
+// layout made every page point at the homepage, so Google skipped them.
 export const metadata: Metadata = {
-  metadataBase: new URL('https://aretifi.com'),
+  metadataBase: new URL('https://www.aretifi.com'),
   title: {
-    default: 'Aretifi | High-End Contractor Flyers',
+    default: 'Aretifi | Free Estimates & Invoices for Trade Businesses',
     template: '%s | Aretifi',
   },
-  description: 'Precision marketing assets for local service professionals.',
-  alternates: {
-    canonical: '/',
-  },
+  description: 'Make professional estimates and invoices in minutes. Customers approve online, then you invoice in one click. Free for contractors, cleaners, handymen and trade pros.',
 };
 
 export default function RootLayout({
@@ -42,11 +41,12 @@ export default function RootLayout({
                 </Link>
               </div>
               <div className="hidden md:flex space-x-6 items-center">
+                <Link href="/invoice-maker" className="text-sm font-medium text-slate-600 hover:text-slate-900">Invoice Maker</Link>
+                <Link href="/templates" className="text-sm font-medium text-slate-600 hover:text-slate-900">Templates</Link>
                 <Link href="/tools" className="text-sm font-medium text-slate-600 hover:text-slate-900">Free Tools</Link>
-                <Link href="/preview" className="text-sm font-bold text-blue-600 hover:text-blue-700">Create Flyer</Link>
-                <Link href="/dashboard" className="text-sm font-medium text-slate-600 hover:text-slate-900">My Projects</Link>
-                <Link href="/login" className="bg-slate-900 text-white px-5 py-2 rounded-md text-sm font-bold hover:bg-slate-800 transition-colors">Sign In</Link>
+                <Link href="/estimate-maker" className="bg-blue-600 text-white px-5 py-2 rounded-md text-sm font-bold hover:bg-blue-700 transition-colors">Make an Estimate</Link>
               </div>
+              <Link href="/estimate-maker" className="md:hidden bg-blue-600 text-white px-4 py-2 rounded-md text-sm font-bold">Make an Estimate</Link>
             </div>
           </div>
         </nav>
@@ -60,24 +60,24 @@ export default function RootLayout({
               <div className="font-black text-2xl tracking-tighter text-white uppercase italic mb-4">
                 ARETIFI
               </div>
-              <p className="font-bold">Turn free listings into high-paying clients with commercial-grade ad assets.</p>
+              <p className="font-bold">Free estimates and invoices for trade businesses. Look professional, get approved faster, get paid.</p>
             </div>
             
             <div className="flex flex-col space-y-2">
-              <h3 className="font-black text-white uppercase tracking-wider mb-2">Platform</h3>
-              <Link href="/tools" className="hover:text-white transition-colors">Free Tools</Link>
-              <Link href="/preview" className="hover:text-white transition-colors">Free Generator</Link>
-              <Link href="/dashboard" className="hover:text-white transition-colors">User Dashboard</Link>
-              <Link href="/login" className="hover:text-white transition-colors">Sign In</Link>
+              <h3 className="font-black text-white uppercase tracking-wider mb-2">Make</h3>
+              <Link href="/estimate-maker" className="hover:text-white transition-colors">Estimate Maker</Link>
+              <Link href="/invoice-maker" className="hover:text-white transition-colors">Invoice Maker</Link>
+              <Link href="/tools/job-pricing-estimator" className="hover:text-white transition-colors">Job Pricing Estimator</Link>
+              <Link href="/tools" className="hover:text-white transition-colors">All Free Tools</Link>
             </div>
 
             {/* Internal Links for SEO Discovery */}
             <div className="flex flex-col space-y-2">
-              <h3 className="font-black text-white uppercase tracking-wider mb-2">Popular Guides</h3>
-              <Link href="/guides/electrician-marketing" className="hover:text-white transition-colors">Electrician Marketing</Link>
-              <Link href="/guides/plumbing-ads-tips" className="hover:text-white transition-colors">Plumbing Ad Tips</Link>
-              <Link href="/guides/hvac-social-media" className="hover:text-white transition-colors">HVAC Social Media</Link>
-              <Link href="/locations" className="text-blue-500 font-bold hover:text-blue-400 pt-2">View All Locations →</Link>
+              <h3 className="font-black text-white uppercase tracking-wider mb-2">Templates</h3>
+              <Link href="/templates/contractor-estimate-template" className="hover:text-white transition-colors">Contractor Estimate Template</Link>
+              <Link href="/templates/contractor-invoice-template" className="hover:text-white transition-colors">Contractor Invoice Template</Link>
+              <Link href="/templates/handyman-invoice-template" className="hover:text-white transition-colors">Handyman Invoice Template</Link>
+              <Link href="/templates" className="text-blue-500 font-bold hover:text-blue-400 pt-2">All Templates by Trade →</Link>
             </div>
 
             <div className="flex flex-col space-y-2">
@@ -90,6 +90,7 @@ export default function RootLayout({
             &copy; {new Date().getFullYear()} Aretifi. All rights reserved.
           </div>
         </footer>
+        <Analytics />
       </body>
     </html>
   );
