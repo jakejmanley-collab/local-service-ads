@@ -2,7 +2,25 @@ import Link from "next/link";
 import { MapPin, DollarSign, SplitSquareHorizontal } from "lucide-react";
 import { ReactNode } from "react";
 
+export const metadata = {
+  title: "Free Tools for Contractors & Trade Businesses",
+  description: "Free estimate and invoice makers, pricing calculators, review replies, bio writers and listing tools for plumbers, cleaners, handymen and other trade pros.",
+  alternates: { canonical: "/tools" },
+};
+
 const TOOLS: { href: string; title: string; description: string; icon: string | ReactNode }[] = [
+  {
+    href: "/estimate-maker",
+    title: "Free Estimate Maker",
+    description: "Make a branded estimate in 2 minutes, download a PDF, or send a link your customer can approve online.",
+    icon: "📝",
+  },
+  {
+    href: "/invoice-maker",
+    title: "Free Invoice Maker",
+    description: "Turn a finished job into a clean invoice with your logo, tax, deposit and a pay-now link.",
+    icon: "🧾",
+  },
   {
     href: "/tools/headline-generator",
     title: "Ad Headline Generator",

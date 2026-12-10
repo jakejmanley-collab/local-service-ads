@@ -366,16 +366,16 @@ export default function HeadlineGeneratorPage() {
             {/* Upsell nudge */}
             <div className="mt-6 bg-amber-400/10 border border-amber-400/30 rounded-2xl px-6 py-5 text-center">
               <p className="text-amber-300 font-semibold mb-1">
-                Want customers to find you without posting every day?
+                Got the job? Send a pro estimate.
               </p>
               <p className="text-zinc-400 text-sm mb-4">
-                Get a professional contractor website that works for you 24/7.
+                Make a clean, branded estimate in 2 minutes. Your customer can approve it online. Free.
               </p>
               <a
-                href="/upgrade-offer"
+                href="/estimate-maker"
                 className="inline-block bg-amber-400 hover:bg-amber-300 text-zinc-900 font-bold px-6 py-3 rounded-xl text-sm transition-colors"
               >
-                See Pricing →
+                Make a Free Estimate &rarr;
               </a>
             </div>
           </div>
@@ -534,23 +534,23 @@ export default function HeadlineGeneratorPage() {
       <section className="bg-zinc-900 border-t border-zinc-800">
         <div className="max-w-3xl mx-auto px-6 py-20 text-center">
           <h2 className="text-3xl sm:text-4xl font-extrabold text-white mb-4 leading-tight">
-            Ready for customers to find YOU instead?
+            Got the job? Lock it in with a pro estimate.
           </h2>
           <p className="text-zinc-400 text-lg max-w-xl mx-auto mb-10">
-            A professional contractor website works for you 24/7 — no posting, no chasing leads. See what your business could look like.
+            Send a clean, branded estimate in 2 minutes. Your customer approves it online, and it turns into an invoice in one click. Free.
           </p>
           <div className="flex flex-col sm:flex-row items-center justify-center gap-4">
             <a
-              href="/upgrade-offer"
+              href="/estimate-maker"
               className="inline-block bg-amber-400 hover:bg-amber-300 text-zinc-900 font-bold px-8 py-4 rounded-xl text-base transition-colors"
             >
-              See Pricing &amp; Plans →
-            </a>
+                Make a Free Estimate &rarr;
+              </a>
             <a
-              href="/showcase"
+              href="/templates"
               className="inline-block text-zinc-400 hover:text-zinc-200 font-medium text-sm transition-colors"
             >
-              See a live example first
+              Browse templates by trade
             </a>
           </div>
         </div>

@@ -7,6 +7,12 @@ const supabase = createClient(
   process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY!
 );
 
+export const metadata = {
+  title: 'Contractor Guides by City',
+  description: 'Local marketing and pricing guides for plumbers, electricians, HVAC techs, cleaners and other trade businesses, organized by city.',
+  alternates: { canonical: '/locations' },
+};
+
 export const revalidate = 3600; // Revalidate every hour
 
 export default async function LocationsDirectory() {

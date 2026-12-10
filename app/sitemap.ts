@@ -1,81 +1,54 @@
 import { MetadataRoute } from 'next';
 import { createClient } from '@supabase/supabase-js';
+import { TEMPLATE_PAGES } from '@/lib/templates';
 
 const supabase = createClient(
   process.env.NEXT_PUBLIC_SUPABASE_URL!,
   process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY!
 );
 
-export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
-  const baseUrl = 'https://aretifi.com'; 
+const baseUrl = 'https://www.aretifi.com';
 
-  // Fetch all slugs from your SEO table
+export const revalidate = 86400; // refresh daily so new guides show up
+
+export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
+  // Only this site's guides (the table also holds articles for other sites).
   const { data: articles } = await supabase
     .from('seo_articles')
-    .select('slug, created_at');
+    .select('slug, created_at')
+    .eq('site_tag', 'aretifi');
 
-  const articleEntries = (articles || []).map((article) => ({
-    url: `${baseUrl}/guides/${article.slug}`,
-    lastModified: new Date(article.created_at),
-    changeFrequency: 'monthly' as const,
-    priority: 0.7,
-  }));
+  const now = new Date();
+  const page = (path: string, priority: number, changeFrequency: 'weekly' | 'monthly' | 'yearly' = 'monthly') => ({
+    url: `${baseUrl}${path}`,
+    lastModified: now,
+    changeFrequency,
+    priority,
+  });
 
   const toolPages = [
-    'headline-generator',
-    'bio-writer',
-    'review-response',
-    'estimate-email',
-    'gbp-description',
-    'service-area-writer',
-    'voicemail-script',
-    'job-posting',
-    'fb-listing-analyzer',
-    'service-area-checker',
-    'job-pricing-estimator',
-    'before-after-image',
+    'headline-generator', 'bio-writer', 'review-response', 'estimate-email', 'gbp-description',
+    'service-area-writer', 'voicemail-script', 'job-posting', 'fb-listing-analyzer',
+    'service-area-checker', 'job-pricing-estimator', 'before-after-tool', 'shadowban-checker',
+    'cross-platform-formatter',
   ];
 
-  const toolEntries = toolPages.map((tool) => ({
-    url: `${baseUrl}/tools/${tool}`,
-    lastModified: new Date(),
-    changeFrequency: 'monthly' as const,
-    priority: 0.8,
-  }));
-
-  // Add your main pages too
   return [
-    {
-      url: baseUrl,
-      lastModified: new Date(),
-      changeFrequency: 'weekly',
-      priority: 1,
-    },
-    {
-      url: `${baseUrl}/tools`,
-      lastModified: new Date(),
-      changeFrequency: 'weekly',
-      priority: 0.9,
-    },
-    {
-      url: `${baseUrl}/preview`,
-      lastModified: new Date(),
-      changeFrequency: 'monthly',
-      priority: 0.8,
-    },
-    {
-      url: `${baseUrl}/pricing`,
-      lastModified: new Date(),
-      changeFrequency: 'monthly',
-      priority: 0.8,
-    },
-    {
-      url: `${baseUrl}/terms`,
-      lastModified: new Date(),
-      changeFrequency: 'yearly',
-      priority: 0.3,
-    },
-    ...toolEntries,
-    ...articleEntries,
+    page('/', 1, 'weekly'),
+    page('/estimate-maker', 0.95, 'weekly'),
+    page('/invoice-maker', 0.95, 'weekly'),
+    page('/templates', 0.9, 'weekly'),
+    ...TEMPLATE_PAGES.map((t) => page(`/templates/${t.slug}`, 0.85)),
+    page('/tools', 0.8, 'weekly'),
+    ...toolPages.map((t) => page(`/tools/${t}`, 0.7)),
+    page('/locations', 0.5),
+    ...(articles || []).map((a) => ({
+      url: `${baseUrl}/guides/${a.slug}`,
+      lastModified: new Date(a.created_at),
+      changeFrequency: 'monthly' as const,
+      priority: 0.5,
+    })),
+    page('/terms', 0.2, 'yearly'),
+    page('/privacy', 0.2, 'yearly'),
   ];
 }
