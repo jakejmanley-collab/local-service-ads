@@ -1,3 +1,11 @@
+import type { Metadata } from 'next';
+
+export const metadata: Metadata = {
+  title: 'Terms of Service',
+  description: "The terms for using Aretifi's free estimate maker, invoice maker and tools for trade businesses.",
+  alternates: { canonical: '/terms' },
+};
+
 export default function TermsPage() {
   return (
     <main className="min-h-screen bg-white text-slate-900 py-20 px-6 font-sans">
