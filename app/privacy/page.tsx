@@ -1,3 +1,11 @@
+import type { Metadata } from 'next';
+
+export const metadata: Metadata = {
+  title: 'Privacy Policy',
+  description: 'How Aretifi collects, uses and protects your information, including cookies and analytics.',
+  alternates: { canonical: '/privacy' },
+};
+
 export default function PrivacyPage() {
   return (
     <main className="min-h-screen bg-white text-slate-900 py-20 px-6 font-sans">
@@ -37,6 +45,13 @@ export default function PrivacyPage() {
           <h2 className="text-2xl font-black uppercase">5. Cookies and Tracking</h2>
           <p className="font-medium text-slate-700">
             Aretifi uses cookies and similar local storage technologies (such as saving your generator inputs to your browser's Local Storage) to improve user experience, maintain your session, and track aggregate site usage data.
+          </p>
+          <p className="font-medium text-slate-700">
+            We use Google Analytics and Vercel Web Analytics to understand how visitors find and use the site (for example, which pages are viewed and where visits come from). Google Analytics sets cookies and collects information such as your IP address, browser type and the pages you visit; Google&apos;s use of this data is described in its{' '}
+            <a href="https://policies.google.com/technologies/partner-sites" className="underline" target="_blank" rel="noopener noreferrer">How Google uses information from sites that use its services</a>{' '}
+            page. You can opt out with the{' '}
+            <a href="https://tools.google.com/dlpage/gaoptout" className="underline" target="_blank" rel="noopener noreferrer">Google Analytics opt-out browser add-on</a>.
+            Shared estimate and invoice pages (links your contractor sends you) are not tracked by Google Analytics.
           </p>
         </section>
       </div>

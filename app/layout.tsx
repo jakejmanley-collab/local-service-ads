@@ -1,6 +1,7 @@
 import type { Metadata } from 'next';
 import Link from 'next/link';
 import { Analytics } from '@vercel/analytics/react';
+import GoogleAnalytics from '@/components/GoogleAnalytics';
 import './globals.css';
 
 // No site-wide canonical here: each page sets its own. A canonical in the root
@@ -91,6 +92,7 @@ export default function RootLayout({
           </div>
         </footer>
         <Analytics />
+        <GoogleAnalytics />
       </body>
     </html>
   );
