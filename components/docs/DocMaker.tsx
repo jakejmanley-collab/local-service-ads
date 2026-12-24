@@ -61,7 +61,9 @@ export default function DocMaker({
   presetTrade?: string;
 }) {
   const [doc, setDoc] = useState<DocData>(() => {
-    const d = blankDoc(kind, emptyBusiness, presetItems);
+    // Dates are filled in after load: this page is built ahead of time, so a
+    // build-day date would not match the visitor's and React would redraw the page.
+    const d = { ...blankDoc(kind, emptyBusiness, presetItems), date: '', dueDate: '' };
     return presetJobTitle ? { ...d, jobTitle: presetJobTitle } : d;
   });
   const [loaded, setLoaded] = useState(false);
@@ -83,7 +85,8 @@ export default function DocMaker({
   useEffect(() => {
     const business = readJSON<BusinessInfo>(BUSINESS_KEY, emptyBusiness);
     const draft = presetItems ? null : readJSON<DocData | null>(draftKey(kind), null);
-    setDoc((d) => (draft ? { ...draft, kind, business } : { ...d, business }));
+    const fresh = blankDoc(kind);
+    setDoc((d) => (draft ? { ...draft, kind, business } : { ...d, business, date: fresh.date, dueDate: fresh.dueDate }));
     setSent(readJSON<SentEntry[]>(SENT_KEY, []));
     setLoaded(true);
   }, [kind, presetItems]);
