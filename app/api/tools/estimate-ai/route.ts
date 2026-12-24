@@ -36,6 +36,8 @@ Rules:
 - 3 to 8 line items. Separate labor from materials where that is normal for this trade.
 - Each description is short and clear for a homeowner (max 90 characters). No brand names unless the job names them.
 - qty and unitPrice are numbers. Use typical ${new Date().getFullYear()} US prices for this location. unitPrice in dollars, no symbols.
+- Never work out or assume a measurement (square feet, linear feet, cubic yards). Only use one as qty if the job states that exact number for that exact thing. Room or lot dimensions are not a stated area.
+- Otherwise price the work as one flat line with qty 1. Counts the job states (3 doors, 6 shrubs) are fine as qty.
 - Include disposal/haul-away or permits only if the job needs them.
 - jobTitle: 2 to 6 words.
 - notes: one sentence about what is NOT included or any assumption (e.g. "Assumes existing wiring is up to code."). No legal terms, warranties or guarantees.
