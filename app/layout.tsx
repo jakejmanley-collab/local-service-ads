@@ -43,6 +43,7 @@ export default function RootLayout({
               </div>
               <div className="hidden md:flex space-x-6 items-center">
                 <Link href="/invoice-maker" className="text-sm font-medium text-slate-600 hover:text-slate-900">Invoice Maker</Link>
+                <Link href="/receipt-maker" className="text-sm font-medium text-slate-600 hover:text-slate-900">Receipt Maker</Link>
                 <Link href="/templates" className="text-sm font-medium text-slate-600 hover:text-slate-900">Templates</Link>
                 <Link href="/tools" className="text-sm font-medium text-slate-600 hover:text-slate-900">Free Tools</Link>
                 <Link href="/estimate-maker" className="bg-blue-600 text-white px-5 py-2 rounded-md text-sm font-bold hover:bg-blue-700 transition-colors">Make an Estimate</Link>
@@ -68,6 +69,7 @@ export default function RootLayout({
               <h3 className="font-black text-white uppercase tracking-wider mb-2">Make</h3>
               <Link href="/estimate-maker" className="hover:text-white transition-colors">Estimate Maker</Link>
               <Link href="/invoice-maker" className="hover:text-white transition-colors">Invoice Maker</Link>
+              <Link href="/receipt-maker" className="hover:text-white transition-colors">Receipt Maker</Link>
               <Link href="/tools/job-pricing-estimator" className="hover:text-white transition-colors">Job Pricing Estimator</Link>
               <Link href="/tools" className="hover:text-white transition-colors">All Free Tools</Link>
             </div>

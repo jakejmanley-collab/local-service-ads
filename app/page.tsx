@@ -63,7 +63,10 @@ export default function Home() {
               Make an invoice
             </Link>
           </div>
-          <p className="text-sm text-slate-500 mt-4">Free · No signup · Works on your phone</p>
+          <p className="text-sm text-slate-500 mt-4">
+            Free · No signup · Works on your phone · Already paid?{' '}
+            <Link href="/receipt-maker" className="font-bold text-blue-600 hover:underline">Make a receipt</Link>
+          </p>
         </div>
         <div className="relative">
           <div className="absolute -inset-4 bg-gradient-to-br from-blue-200 to-indigo-200 rounded-3xl blur-2xl opacity-60" aria-hidden />

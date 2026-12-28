@@ -37,6 +37,7 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     page('/', 1, 'weekly'),
     page('/estimate-maker', 0.95, 'weekly'),
     page('/invoice-maker', 0.95, 'weekly'),
+    page('/receipt-maker', 0.95, 'weekly'),
     page('/templates', 0.9, 'weekly'),
     ...TEMPLATE_PAGES.map((t) => page(`/templates/${t.slug}`, 0.85)),
     page('/tools', 0.8, 'weekly'),

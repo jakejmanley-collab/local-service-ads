@@ -51,7 +51,7 @@ export default function PrivacyPage() {
             <a href="https://policies.google.com/technologies/partner-sites" className="underline" target="_blank" rel="noopener noreferrer">How Google uses information from sites that use its services</a>{' '}
             page. You can opt out with the{' '}
             <a href="https://tools.google.com/dlpage/gaoptout" className="underline" target="_blank" rel="noopener noreferrer">Google Analytics opt-out browser add-on</a>.
-            Shared estimate and invoice pages (links your contractor sends you) are not tracked by Google Analytics.
+            Shared estimate, invoice and receipt pages (links your contractor sends you) are not tracked by Google Analytics.
           </p>
         </section>
       </div>

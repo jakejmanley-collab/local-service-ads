@@ -4,7 +4,7 @@ import { ReactNode } from "react";
 
 export const metadata = {
   title: "Free Tools for Contractors & Trade Businesses",
-  description: "Free estimate and invoice makers, pricing calculators, review replies, bio writers and listing tools for plumbers, cleaners, handymen and other trade pros.",
+  description: "Free estimate, invoice and receipt makers, pricing calculators, review replies, bio writers and listing tools for plumbers, cleaners, handymen and other trade pros.",
   alternates: { canonical: "/tools" },
 };
 
@@ -20,6 +20,12 @@ const TOOLS: { href: string; title: string; description: string; icon: string | 
     title: "Free Invoice Maker",
     description: "Turn a finished job into a clean invoice with your logo, tax, deposit and a pay-now link.",
     icon: "🧾",
+  },
+  {
+    href: "/receipt-maker",
+    title: "Free Receipt Maker",
+    description: "Give customers a receipt for cash, check or card payments. Mark it paid in full or show the balance due.",
+    icon: "✅",
   },
   {
     href: "/tools/headline-generator",
