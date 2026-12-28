@@ -4,14 +4,14 @@ import { notFound } from 'next/navigation';
 import DocPreview from '@/components/docs/DocPreview';
 import SharedDocActions from '@/components/docs/SharedDocActions';
 import { loadRecord } from '@/lib/docStore';
-import { money, totals } from '@/lib/docs';
+import { DOC_LABEL, money, totals } from '@/lib/docs';
 
 export const dynamic = 'force-dynamic';
 
 export async function generateMetadata({ params }: { params: { id: string } }): Promise<Metadata> {
   const rec = await loadRecord(params.id);
   if (!rec) return { title: 'Not found', robots: { index: false } };
-  const label = rec.doc.kind === 'estimate' ? 'Estimate' : 'Invoice';
+  const label = DOC_LABEL[rec.doc.kind];
   return {
     title: `${label} #${rec.doc.number} from ${rec.doc.business.name}`,
     description: `${label} for ${money(totals(rec.doc).total)}`,
@@ -42,8 +42,8 @@ export default async function SharedDocPage({ params }: { params: { id: string }
         />
         <div className="no-print text-center text-sm text-slate-500 py-4">
           Run a trade business?{' '}
-          <Link href="/estimate-maker" className="font-bold text-blue-600 hover:underline">
-            Make estimates like this free →
+          <Link href={doc.kind === 'receipt' ? '/receipt-maker' : '/estimate-maker'} className="font-bold text-blue-600 hover:underline">
+            Make {doc.kind === 'receipt' ? 'receipts' : 'estimates'} like this free →
           </Link>
         </div>
       </div>

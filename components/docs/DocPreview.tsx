@@ -1,9 +1,11 @@
-import { DocData, fmtDate, money, totals } from '@/lib/docs';
+import { DOC_LABEL, DocData, fmtDate, money, totals } from '@/lib/docs';
 
-/** The printable estimate/invoice. No hooks, so it renders on the server too. */
+/** The printable estimate, invoice or receipt. No hooks, so it renders on the server too. */
 export default function DocPreview({ doc, showBranding = true }: { doc: DocData; showBranding?: boolean }) {
   const t = totals(doc);
   const isEstimate = doc.kind === 'estimate';
+  const isReceipt = doc.kind === 'receipt';
+  const paidInFull = isReceipt && t.total > 0 && t.balance === 0;
   const b = doc.business;
   const c = doc.customer;
   const items = doc.items.filter((i) => i.description.trim() || i.unitPrice);
@@ -25,13 +27,16 @@ export default function DocPreview({ doc, showBranding = true }: { doc: DocData;
           </div>
         </div>
         <div className="sm:text-right">
-          <p className="text-3xl font-black uppercase tracking-tight text-blue-700">{isEstimate ? 'Estimate' : 'Invoice'}</p>
+          <p className="text-3xl font-black uppercase tracking-tight text-blue-700">{DOC_LABEL[doc.kind]}</p>
           <p className="font-semibold">#{doc.number}</p>
-          <p className="text-slate-600">Date: {fmtDate(doc.date)}</p>
-          {doc.dueDate && (
+          <p className="text-slate-600">{isReceipt ? 'Date paid' : 'Date'}: {fmtDate(doc.date)}</p>
+          {doc.dueDate && !isReceipt && (
             <p className="text-slate-600">
               {isEstimate ? 'Valid until' : 'Due'}: {fmtDate(doc.dueDate)}
             </p>
+          )}
+          {paidInFull && (
+            <p className="inline-block mt-2 border-2 border-green-600 text-green-700 font-extrabold uppercase tracking-wider text-xs rounded px-2 py-1">Paid in full</p>
           )}
         </div>
       </div>
@@ -39,7 +44,7 @@ export default function DocPreview({ doc, showBranding = true }: { doc: DocData;
       {/* Customer + job */}
       <div className="grid sm:grid-cols-2 gap-6 py-6">
         <div>
-          <p className="text-xs font-bold uppercase tracking-wider text-slate-500 mb-1">{isEstimate ? 'Prepared for' : 'Bill to'}</p>
+          <p className="text-xs font-bold uppercase tracking-wider text-slate-500 mb-1">{isEstimate ? 'Prepared for' : isReceipt ? 'Received from' : 'Bill to'}</p>
           <p className="font-semibold">{c.name || 'Customer name'}</p>
           {c.address && <p className="text-slate-600 whitespace-pre-line">{c.address}</p>}
           <p className="text-slate-600">{[c.phone, c.email].filter(Boolean).join(' · ')}</p>
@@ -48,6 +53,12 @@ export default function DocPreview({ doc, showBranding = true }: { doc: DocData;
           <div>
             <p className="text-xs font-bold uppercase tracking-wider text-slate-500 mb-1">Job</p>
             <p className="font-semibold">{doc.jobTitle}</p>
+          </div>
+        )}
+        {isReceipt && doc.paymentMethod && (
+          <div>
+            <p className="text-xs font-bold uppercase tracking-wider text-slate-500 mb-1">Paid by</p>
+            <p className="font-semibold">{doc.paymentMethod === 'Check' && /^\d+$/.test(doc.paymentRef || '') ? `Check #${doc.paymentRef}` : [doc.paymentMethod, doc.paymentRef].filter(Boolean).join(' · ')}</p>
           </div>
         )}
       </div>
@@ -91,7 +102,7 @@ export default function DocPreview({ doc, showBranding = true }: { doc: DocData;
           </div>
           {t.deposit > 0 && (
             <>
-              <Row label={isEstimate ? 'Deposit to start' : 'Paid'} value={isEstimate ? money(t.deposit) : `-${money(t.deposit)}`} />
+              <Row label={isEstimate ? 'Deposit to start' : isReceipt ? 'Amount paid' : 'Paid'} value={doc.kind === 'invoice' ? `-${money(t.deposit)}` : money(t.deposit)} />
               {!isEstimate && (
                 <div className="flex justify-between font-extrabold text-blue-700">
                   <span>Balance due</span>

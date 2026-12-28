@@ -1,7 +1,11 @@
-// Shared types and math for estimates and invoices (used by the maker, the
+// Shared types and math for estimates, invoices and receipts (used by the maker, the
 // public share page and the API).
 
-export type DocKind = 'estimate' | 'invoice';
+export type DocKind = 'estimate' | 'invoice' | 'receipt';
+
+export const DOC_LABEL: Record<DocKind, string> = { estimate: 'Estimate', invoice: 'Invoice', receipt: 'Receipt' };
+
+export const PAYMENT_METHODS = ['Cash', 'Check', 'Credit card', 'Debit card', 'Bank transfer', 'Zelle', 'Venmo', 'PayPal', 'Other'];
 
 export interface LineItem {
   description: string;
@@ -21,17 +25,19 @@ export interface BusinessInfo {
 export interface DocData {
   kind: DocKind;
   number: string;
-  date: string; // YYYY-MM-DD
-  dueDate: string; // estimate: valid until; invoice: due date
+  date: string; // YYYY-MM-DD (receipt: date paid)
+  dueDate: string; // estimate: valid until; invoice: due date; receipt: unused
   business: BusinessInfo;
   customer: { name: string; address: string; email: string; phone: string };
   jobTitle: string;
   items: LineItem[];
   taxRate: number; // percent
   discount: number; // flat amount
-  deposit: number; // estimate: deposit requested; invoice: amount already paid
+  deposit: number; // estimate: deposit requested; invoice: already paid; receipt: amount paid (0 = paid in full)
   notes: string;
   paymentLink: string; // contractor's own Stripe/Square/PayPal/Venmo link
+  paymentMethod?: string; // receipts only
+  paymentRef?: string; // receipts only: check number or transaction ID
 }
 
 export interface SharedDocRecord {
@@ -57,9 +63,9 @@ export function today(offsetDays = 0) {
 export function blankDoc(kind: DocKind, business: BusinessInfo = emptyBusiness, items?: LineItem[]): DocData {
   return {
     kind,
-    number: kind === 'estimate' ? 'EST-1001' : 'INV-1001',
+    number: { estimate: 'EST-1001', invoice: 'INV-1001', receipt: 'REC-1001' }[kind],
     date: today(),
-    dueDate: today(kind === 'estimate' ? 30 : 14),
+    dueDate: kind === 'receipt' ? '' : today(kind === 'estimate' ? 30 : 14),
     business,
     customer: { name: '', address: '', email: '', phone: '' },
     jobTitle: '',
@@ -81,8 +87,11 @@ export function totals(doc: DocData) {
   const taxable = subtotal - discount;
   const tax = taxable * ((Number(doc.taxRate) || 0) / 100);
   const total = taxable + tax;
-  const deposit = Math.max(Number(doc.deposit) || 0, 0);
-  return { subtotal, discount, tax, total, deposit, balance: Math.max(total - deposit, 0) };
+  let deposit = Math.max(Number(doc.deposit) || 0, 0);
+  // A receipt with no amount typed in means the whole total was paid.
+  if (doc.kind === 'receipt') deposit = deposit ? Math.min(deposit, total) : total;
+  const left = total - deposit;
+  return { subtotal, discount, tax, total, deposit, balance: left < 0.005 ? 0 : left };
 }
 
 export function money(n: number) {
@@ -109,6 +118,23 @@ export function toInvoice(doc: DocData): DocData {
   };
 }
 
+/** Turn a paid invoice into a receipt: same job and items, dated today, paid in full unless changed. */
+export function toReceipt(doc: DocData): DocData {
+  const num = doc.number.replace(/^(INV|EST)/i, 'REC');
+  return {
+    ...doc,
+    kind: 'receipt',
+    number: num === doc.number ? `REC-${doc.number}` : num,
+    date: today(),
+    dueDate: '',
+    deposit: 0,
+    notes: 'Thank you for your business!',
+    paymentLink: '',
+    paymentMethod: '',
+    paymentRef: '',
+  };
+}
+
 /** Keep only expected fields with sane sizes (used server-side before storing). */
 export function sanitizeDoc(input: unknown): DocData | null {
   if (!input || typeof input !== 'object') return null;
@@ -118,7 +144,7 @@ export function sanitizeDoc(input: unknown): DocData | null {
     const n = Number(v);
     return Number.isFinite(n) ? Math.max(Math.min(n, 1e9), -1e9) : 0;
   };
-  if (d.kind !== 'estimate' && d.kind !== 'invoice') return null;
+  if (d.kind !== 'estimate' && d.kind !== 'invoice' && d.kind !== 'receipt') return null;
   const logo = str(d.business?.logo, 200_000);
   const link = str(d.paymentLink, 500);
   return {
@@ -151,5 +177,7 @@ export function sanitizeDoc(input: unknown): DocData | null {
     deposit: Math.max(num(d.deposit), 0),
     notes: str(d.notes, 2000),
     paymentLink: /^https:\/\//i.test(link) ? link : '',
+    paymentMethod: str(d.paymentMethod, 40),
+    paymentRef: str(d.paymentRef, 60),
   };
 }

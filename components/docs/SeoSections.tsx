@@ -11,6 +11,12 @@ export const LATE_PAY_STAT = {
   url: 'https://quickbooks.intuit.com/r/small-business-data/small-business-late-payments-report-2025/',
 };
 
+export const CASH_STAT = {
+  text: 'US consumers still use cash for about 1 in 7 payments.',
+  source: 'Federal Reserve Financial Services, 2026 Diary of Consumer Payment Choice',
+  url: 'https://www.frbservices.org/news/press-releases/2026-diary-consumer-payment-choice-consumer-habits-hold-steady-payment-options-grow/',
+};
+
 export function StatCallout({ text, source, url }: { text: string; source: string; url: string }) {
   return (
     <div className="bg-blue-50 border-l-4 border-blue-600 rounded-r-xl p-5 my-6">

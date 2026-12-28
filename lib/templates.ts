@@ -1,4 +1,4 @@
-// Trade-specific estimate & invoice template pages (/templates/[slug]).
+// Trade-specific estimate, invoice & receipt template pages (/templates/[slug]).
 import type { DocKind, LineItem } from '@/lib/docs';
 
 export interface Trade {
@@ -312,8 +312,11 @@ export interface TemplatePage {
   kind: DocKind;
 }
 
+// Only trades people actually search receipts for (Keyword Planner, Dec 2026).
+export const RECEIPT_TRADES = ['contractor', 'plumbing', 'cleaning', 'handyman', 'roofing'];
+
 export const TEMPLATE_PAGES: TemplatePage[] = TRADES.flatMap((trade) =>
-  (['estimate', 'invoice'] as DocKind[]).map((kind) => ({ slug: `${trade.key}-${kind}-template`, trade, kind }))
+  (RECEIPT_TRADES.includes(trade.key) ? (['estimate', 'invoice', 'receipt'] as DocKind[]) : (['estimate', 'invoice'] as DocKind[])).map((kind) => ({ slug: `${trade.key}-${kind}-template`, trade, kind }))
 );
 
 export function findTemplate(slug: string) {

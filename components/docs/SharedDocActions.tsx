@@ -1,6 +1,7 @@
 'use client';
 
 import { useEffect, useState } from 'react';
+import type { DocKind } from '@/lib/docs';
 
 export default function SharedDocActions({
   id,
@@ -13,7 +14,7 @@ export default function SharedDocActions({
   businessPhone,
 }: {
   id: string;
-  kind: 'estimate' | 'invoice';
+  kind: DocKind;
   status: string;
   approvedBy?: string;
   approvedAt?: string;
@@ -87,7 +88,7 @@ export default function SharedDocActions({
           </div>
         ))}
 
-      {paymentLink && (
+      {paymentLink && kind !== 'receipt' && (
         <a href={paymentLink} target="_blank" rel="noopener noreferrer nofollow" className="block text-center w-full bg-blue-600 hover:bg-blue-700 text-white font-extrabold py-3 rounded-xl">
           {kind === 'estimate' ? 'Pay deposit' : 'Pay now'}
         </a>

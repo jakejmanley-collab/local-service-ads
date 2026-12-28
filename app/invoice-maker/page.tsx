@@ -26,6 +26,10 @@ const faqs = [
     a: 'Yes. Enter it under “Already paid” and the invoice shows the total, the amount paid and the balance due.',
   },
   {
+    q: 'Can I give a receipt once the invoice is paid?',
+    a: 'Yes. Click “Paid? Make receipt” and the customer, job and line items carry over. Add how they paid, then download or send the receipt.',
+  },
+  {
     q: 'How do I save the invoice as a PDF?',
     a: 'Click “Download PDF” and choose “Save as PDF” in the print window. On a phone, use the share button in the print window to save or send it.',
   },
@@ -89,6 +93,7 @@ export default function InvoiceMakerPage() {
               { href: '/templates/electrical-invoice-template', label: 'Electrical invoice' },
               { href: '/templates/cleaning-invoice-template', label: 'Cleaning invoice' },
               { href: '/estimate-maker', label: 'Free estimate maker' },
+              { href: '/receipt-maker', label: 'Free receipt maker' },
             ]}
           />
         </section>

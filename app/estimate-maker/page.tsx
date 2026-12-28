@@ -97,6 +97,7 @@ export default function EstimateMakerPage() {
               { href: '/templates/cleaning-estimate-template', label: 'Cleaning estimate' },
               { href: '/templates/lawn-care-estimate-template', label: 'Lawn care estimate' },
               { href: '/invoice-maker', label: 'Free invoice maker' },
+              { href: '/receipt-maker', label: 'Free receipt maker' },
               { href: '/tools/job-pricing-estimator', label: 'What should I charge?' },
             ]}
           />
