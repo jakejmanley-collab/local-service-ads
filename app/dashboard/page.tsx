@@ -226,28 +226,17 @@ function DashboardContent() {
 
         <div className="lg:col-span-4 space-y-6">
           
-          {/* Conditional Flyer Pitch */}
-          {!hasPremiumFlyers ? (
-            <div className="group relative overflow-hidden bg-slate-900 rounded-2xl p-6 text-white shadow-xl transition-all hover:scale-[1.02] border border-slate-800">
-              <div className="absolute top-0 right-0 -mr-8 -mt-8 w-32 h-32 bg-blue-500/20 blur-3xl rounded-full" />
-              <div className="relative z-10">
-                <div className="inline-block bg-blue-600 text-[10px] font-black uppercase tracking-widest px-2 py-0.5 rounded-md mb-4 shadow-md">
-                  Limited Time Offer
-                </div>
-                <h3 className="text-xl font-bold leading-tight mb-2">Get Premium <br/>Business Flyers</h3>
-                <p className="text-slate-400 text-xs font-medium mb-6 leading-relaxed">
-                  Unlock 5 custom, high-end business flyers specifically designed for your {trade} business. Stand out from the competition.
-                </p>
-                <div className="flex items-end gap-2 mb-6">
-                  <span className="text-3xl font-black text-white">$25</span>
-                  <span className="text-slate-500 text-xs font-bold line-through mb-1">Was $59</span>
-                </div>
-                <Link href="/checkout?oto=true" className="block w-full text-center bg-white text-slate-900 font-bold py-3 rounded-xl hover:bg-slate-100 transition-colors shadow-lg">
-                  Upgrade My Flyers
-                </Link>
-              </div>
-            </div>
-          ) : (
+          <div className="bg-slate-900 rounded-2xl p-6 text-white shadow-xl">
+            <h3 className="text-xl font-bold leading-tight mb-2">Free estimates &amp; invoices</h3>
+            <p className="text-slate-400 text-sm mb-6 leading-relaxed">
+              Describe the job, get line items, and send a link your customer can approve.
+            </p>
+            <Link href="/estimate-maker" className="block w-full text-center bg-white text-slate-900 font-bold py-3 rounded-xl hover:bg-slate-100 transition-colors">
+              Make an estimate
+            </Link>
+          </div>
+
+          {hasPremiumFlyers && (
             <div className="bg-gradient-to-r from-blue-600 to-blue-800 rounded-2xl p-6 text-white shadow-lg">
               <div className="flex items-center gap-3 mb-2">
                 <svg className="w-6 h-6 text-blue-200" fill="none" stroke="currentColor" viewBox="0 0 24 24">
@@ -259,33 +248,7 @@ function DashboardContent() {
             </div>
           )}
 
-          {/* Conditional Plan Pitch */}
-          {!isVerified ? (
-            <div className="bg-white border border-slate-200 rounded-2xl p-6 shadow-sm">
-              <h3 className="font-bold text-sm text-slate-400 uppercase tracking-widest mb-6">Growth Plans</h3>
-              <div className="space-y-4">
-                <Link href="/checkout?plan=network" className="block group">
-                  <div className="p-4 rounded-xl border border-blue-700 bg-blue-600 text-white hover:bg-blue-700 transition-all shadow-sm">
-                    <div className="flex justify-between items-center mb-1">
-                      <span className="font-bold">Verified Pro</span>
-                      <span className="font-black text-blue-100">$9/mo</span>
-                    </div>
-                    <p className="text-[11px] text-blue-200 font-medium italic">A professional page on our domain</p>
-                  </div>
-                </Link>
-                
-                <Link href="/checkout?plan=seo" className="block group">
-                  <div className="p-4 rounded-xl border border-slate-200 bg-white text-slate-900 hover:border-slate-300 hover:bg-slate-50 transition-all">
-                    <div className="flex justify-between items-center mb-1">
-                      <span className="font-bold">Pro Plus</span>
-                      <span className="font-black text-slate-900">$29/mo</span>
-                    </div>
-                    <p className="text-[11px] text-slate-500 font-medium italic">Your own domain + 20 pages built for Google</p>
-                  </div>
-                </Link>
-              </div>
-            </div>
-          ) : (
+          {isVerified && (
             <div className="bg-white border border-green-200 rounded-2xl p-6 shadow-sm flex flex-col items-center text-center">
               <div className="w-12 h-12 bg-green-50 rounded-full flex items-center justify-center mb-4">
                 <svg className="w-6 h-6 text-green-500" fill="currentColor" viewBox="0 0 20 20">
