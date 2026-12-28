@@ -4,7 +4,6 @@ import { useState, useEffect } from 'react';
 import { useRouter } from 'next/navigation';
 import { toPng } from 'html-to-image';
 import Papa from 'papaparse';
-import Link from 'next/link';
 
 const THEME_COLORS = ['red', 'blue', 'gold', 'green', 'purple'];
 const FALLBACK_1 = "https://images.unsplash.com/photo-1586075010923-2dd4570fb338?q=80&w=800"; 
@@ -165,10 +164,6 @@ export default function PreviewPage() {
               <button onClick={() => setShow(false)} className="text-slate-600 font-semibold hover:text-blue-600 transition-colors">
                 ← Back to Edit
               </button>
-              <div className="h-6 w-px bg-slate-200 hidden md:block"></div>
-              <Link href="/upgrade-offer" className="bg-blue-50 text-blue-600 px-4 py-2 rounded-lg font-bold text-sm hover:bg-blue-100 transition-colors">
-                ✨ Upgrade to Premium
-              </Link>
             </div>
             
             <div className="flex items-center gap-3">
@@ -269,11 +264,6 @@ export default function PreviewPage() {
           </button>
         </form>
 
-        <div className="mt-8 pt-8 border-t border-slate-100 text-center">
-          <Link href="/upgrade-offer" className="text-sm font-bold text-blue-600 hover:underline">
-            Want more custom styles? Explore Premium →
-          </Link>
-        </div>
       </div>
     </main>
   );
