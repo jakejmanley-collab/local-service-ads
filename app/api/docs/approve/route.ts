@@ -1,6 +1,6 @@
 import { NextResponse } from 'next/server';
 import { Resend } from 'resend';
-import { loadRecord, saveRecord } from '@/lib/docStore';
+import { loadRecord, saveApproval } from '@/lib/docStore';
 import { money, quoteExpired, totals } from '@/lib/docs';
 
 export const dynamic = 'force-dynamic';
@@ -18,10 +18,9 @@ export async function POST(req: Request) {
     if (rec.status === 'approved') return NextResponse.json({ ok: true, approvedAt: rec.approvedAt });
     if (quoteExpired(rec.doc)) return NextResponse.json({ error: 'This quote has expired. Please ask for an up-to-date one.' }, { status: 409 });
 
-    rec.status = 'approved';
-    rec.approvedAt = new Date().toISOString();
-    rec.approvedBy = signer;
-    await saveRecord(rec);
+    const approvedAt = new Date().toISOString();
+    const first = await saveApproval(rec.id, { approvedAt, approvedBy: signer });
+    if (!first) return NextResponse.json({ ok: true, approvedAt: (await loadRecord(rec.id))?.approvedAt });
 
     // Let the contractor know, when email sending is set up.
     const to = rec.doc.business.email;
@@ -40,7 +39,7 @@ export async function POST(req: Request) {
         console.error('approval email failed', e);
       }
     }
-    return NextResponse.json({ ok: true, approvedAt: rec.approvedAt });
+    return NextResponse.json({ ok: true, approvedAt });
   } catch (err) {
     console.error('approve failed', err);
     return NextResponse.json({ error: 'Something went wrong. Please try again.' }, { status: 500 });

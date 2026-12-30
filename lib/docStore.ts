@@ -29,28 +29,44 @@ export async function saveRecord(rec: SharedDocRecord) {
   if (error) throw new Error(error.message);
 }
 
-// A view is noted in its own file and never touches the document itself. When both
-// were saved in one file, a view landing late could wipe out the customer's approval.
-export async function markViewed(id: string) {
-  if (!validId(id)) return;
-  const body = new Blob([JSON.stringify({ viewedAt: new Date().toISOString() })], { type: 'application/json' });
-  await getServiceSupabase().storage.from(BUCKET).upload(`${id}.viewed.json`, body, { upsert: false, contentType: 'application/json', cacheControl: '0' });
+// Views and approvals each get their own write-once file, and the document is
+// never rewritten. Supabase's CDN can keep serving the old copy of a file that was
+// just replaced, which made approved documents look unapproved. Files that never
+// change can't go stale, and list() asks the database, so it always sees new ones.
+export interface Approval {
+  approvedAt: string;
+  approvedBy: string;
 }
+
+async function saveNote(name: string, note: object): Promise<boolean> {
+  const body = new Blob([JSON.stringify(note)], { type: 'application/json' });
+  const { error } = await getServiceSupabase().storage.from(BUCKET).upload(name, body, { upsert: false, contentType: 'application/json', cacheControl: '0' });
+  if (!error) return true;
+  if (/already exists|duplicate/i.test(error.message)) return false;
+  throw new Error(error.message);
+}
+
+export async function markViewed(id: string) {
+  if (validId(id)) await saveNote(`${id}.viewed.json`, { viewedAt: new Date().toISOString() });
+}
+
+/** Saves the approval. False means someone had already approved it, and theirs stands. */
+export const saveApproval = (id: string, approval: Approval) => saveNote(`${id}.approved.json`, approval);
 
 export async function loadRecord(id: string): Promise<SharedDocRecord | null> {
   noStore(); // status changes (viewed/approved) must never come from a cache
   if (!validId(id)) return null;
-  const sb = getServiceSupabase();
-  const { data, error } = await sb.storage.from(BUCKET).download(`${id}.json`);
-  if (error || !data) return null;
-  try {
-    const rec = JSON.parse(await data.text()) as SharedDocRecord;
-    if (rec.status === 'sent') {
-      const viewed = await sb.storage.from(BUCKET).download(`${id}.viewed.json`);
-      if (viewed.data) return { ...rec, status: 'viewed', viewedAt: JSON.parse(await viewed.data.text()).viewedAt };
-    }
-    return rec;
-  } catch {
-    return null;
-  }
+  const files = getServiceSupabase().storage.from(BUCKET);
+  const read = async (name: string) => {
+    const { data, error } = await files.download(name);
+    return error || !data ? null : JSON.parse(await data.text());
+  };
+  const [doc, notes] = await Promise.all([read(`${id}.json`).catch(() => null), files.list('', { search: id, limit: 10 })]);
+  if (!doc) return null;
+  if (notes.error) throw new Error(notes.error.message); // better an error than a wrong status
+  const has = (name: string) => notes.data.some((f) => f.name === name);
+  const rec = doc as SharedDocRecord;
+  if (has(`${id}.approved.json`)) return { ...rec, ...(await read(`${id}.approved.json`)), status: 'approved' };
+  if (rec.status === 'sent' && has(`${id}.viewed.json`)) return { ...rec, ...(await read(`${id}.viewed.json`)), status: 'viewed' };
+  return rec;
 }
