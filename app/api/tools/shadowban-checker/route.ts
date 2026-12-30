@@ -269,7 +269,11 @@ The cleanedListing must be natural-sounding and ready to post.`;
 
     // Combine all flags, deduplicate by startIndex
     const allFlags: RawFlag[] = [...mergedHardcodedFlags];
-    for (const af of geminiData.additionalFlags || []) {
+    for (const found of geminiData.additionalFlags || []) {
+      // The AI is good at spotting phrases and bad at counting letters, so find the position ourselves.
+      const at = found?.word ? listing.toLowerCase().indexOf(String(found.word).toLowerCase()) : -1;
+      if (at < 0) continue;
+      const af = { ...found, word: listing.slice(at, at + found.word.length), startIndex: at, endIndex: at + found.word.length };
       const duplicate = allFlags.some(
         (f) =>
           f.startIndex === af.startIndex ||

@@ -21,7 +21,6 @@ interface TopTarget {
   city: string;
   state: string;
   distance: number;
-  population: number;
   priority: "high" | "medium" | "low";
   reason: string;
 }
@@ -257,7 +256,7 @@ export default function ServiceAreaCheckerPage() {
               <span className="text-slate-700">{radiusMiles} mile radius</span>
               <span className="text-slate-400">·</span>
               <span className="text-blue-700 font-bold">
-                {result.totalAreas} cities covered
+                {result.totalAreas} nearby {result.totalAreas === 1 ? 'town' : 'towns'} listed
               </span>
             </div>
 
@@ -279,9 +278,6 @@ export default function ServiceAreaCheckerPage() {
                       </div>
                       <div className="text-right shrink-0">
                         <div className="text-xs text-slate-500">{target.distance} mi away</div>
-                        <div className="text-xs text-slate-500">
-                          {target.population.toLocaleString()} pop.
-                        </div>
                       </div>
                     </div>
                     <p className="text-slate-600 text-sm mt-2">{target.reason}</p>
@@ -387,10 +383,7 @@ export default function ServiceAreaCheckerPage() {
               rank higher in Facebook Marketplace search results.
             </p>
             <p>
-              This tool uses real US zip code data to find every city and town
-              within your driving range, ranks them by population and market
-              value, and gives you copy you can paste straight into your
-              listings. No guessing, no generic templates.
+              This tool suggests the main towns within your driving range, then checks each one against real US location data, and shows how far it is in a straight line. Copy the text straight into your listings.
             </p>
             <p>
               The more specific your service area, the more likely homeowners in

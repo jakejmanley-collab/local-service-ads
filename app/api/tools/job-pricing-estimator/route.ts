@@ -1,8 +1,6 @@
 import { NextRequest, NextResponse } from "next/server";
 import { GoogleGenerativeAI } from "@google/generative-ai";
-// us-zips exports a default object mapping zip string -> { zip, lat, lng, city, state_id, state_name, population, density, county_name, timezone }
-// @ts-ignore
-import zips from "us-zips";
+import { lookupZip } from "@/lib/zip";
 import { withLimit } from '@/lib/usage';
 
 const STATE_MULTIPLIERS: Record<string, number> = {
@@ -24,32 +22,13 @@ export const POST = withLimit('ai', async (req: NextRequest) => {
       return NextResponse.json({ error: "Missing required fields" }, { status: 400 });
     }
 
-    const zipData = zips as unknown as Record<string, {
-      zip: string;
-      lat: number;
-      lng: number;
-      city: string;
-      state_id: string;
-      state_name: string;
-      population: number;
-      density: number;
-      county_name: string;
-    }>;
-
-    const location = zipData[zipCode];
+    const location = await lookupZip(String(zipCode));
     if (!location) {
       return NextResponse.json({ error: "Zip code not found. Please check and try again." }, { status: 400 });
     }
 
-    const { city, state_id, density } = location;
-
-    let multiplier = STATE_MULTIPLIERS[state_id] ?? 1.0;
-    if (density > 2000) {
-      multiplier += 0.08;
-    } else if (density < 200) {
-      multiplier -= 0.05;
-    }
-    multiplier = Math.round(multiplier * 100) / 100;
+    const { city, state: state_id } = location;
+    const multiplier = STATE_MULTIPLIERS[state_id] ?? 1.0;
 
     const materialsLabel =
       materialsSupplied === "contractor"

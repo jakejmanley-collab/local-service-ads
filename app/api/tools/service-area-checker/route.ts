@@ -1,95 +1,59 @@
 import { NextRequest, NextResponse } from "next/server";
 import { GoogleGenerativeAI } from "@google/generative-ai";
-// us-zips exports a default object mapping zip string -> { zip, lat, lng, city, state_id, state_name, population, density, county_name, timezone }
-// @ts-ignore
-import zips from "us-zips";
 import { withLimit } from '@/lib/usage';
+import { lookupZip, townDistance } from '@/lib/zip';
 
-function haversineDistance(lat1: number, lon1: number, lat2: number, lon2: number): number {
-  const R = 3958.8;
-  const dLat = (lat2 - lat1) * Math.PI / 180;
-  const dLon = (lon2 - lon1) * Math.PI / 180;
-  const a = Math.sin(dLat/2) ** 2 +
-    Math.cos(lat1 * Math.PI / 180) * Math.cos(lat2 * Math.PI / 180) * Math.sin(dLon/2) ** 2;
-  return R * 2 * Math.atan2(Math.sqrt(a), Math.sqrt(1 - a));
-}
+const PRIORITIES = ["high", "medium", "low"];
 
+// AI suggests nearby towns, then each one is checked against real coordinates.
+// Anything that can't be found, or is outside the radius, is left out.
 export const POST = withLimit('ai', async (req: NextRequest) => {
   try {
     const { zipCode, radiusMiles, trade } = await req.json();
-
-    if (!zipCode || !radiusMiles || !trade) {
+    const radius = Math.min(100, Math.max(5, Number(radiusMiles) || 0));
+    const tradeName = String(trade || "").slice(0, 60);
+    if (!zipCode || !radiusMiles || !tradeName) {
       return NextResponse.json({ error: "Missing required fields" }, { status: 400 });
     }
 
-    const zipData = zips as unknown as Record<string, { zip: string; lat: number; lng: number; city: string; state_id: string; state_name: string; population: number; density: number; county_name: string }>;
-
-    const origin = zipData[zipCode];
-    if (!origin) {
+    const home = await lookupZip(String(zipCode));
+    if (!home) {
       return NextResponse.json({ error: "Zip code not found. Please check and try again." }, { status: 400 });
     }
 
-    // Find all zip codes within radius
-    const nearby: Array<{ city: string; state: string; distance: number; population: number; density: number; county: string }> = [];
-    const seenCities = new Set<string>();
-
-    for (const [, data] of Object.entries(zipData)) {
-      const dist = haversineDistance(origin.lat, origin.lng, data.lat, data.lng);
-      if (dist <= radiusMiles && dist > 0) {
-        const cityKey = `${data.city}|${data.state_id}`;
-        if (!seenCities.has(cityKey)) {
-          seenCities.add(cityKey);
-          nearby.push({
-            city: data.city,
-            state: data.state_id,
-            distance: Math.round(dist * 10) / 10,
-            population: data.population || 0,
-            density: data.density || 0,
-            county: data.county_name,
-          });
-        }
-      }
-    }
-
-    // Sort by population descending, take top 25
-    const topAreas = nearby.sort((a, b) => b.population - a.population).slice(0, 25);
-
     const genAI = new GoogleGenerativeAI(process.env.GEMINI_API_KEY!);
-    const model = genAI.getGenerativeModel({ model: "gemini-2.5-flash", generationConfig: { maxOutputTokens: 8192 } });
+    const model = genAI.getGenerativeModel({ model: "gemini-2.5-flash", generationConfig: { maxOutputTokens: 8192, responseMimeType: "application/json" } });
+    const prompt = `A ${tradeName} is based in ${home.city}, ${home.state} (zip ${zipCode}) and will drive up to ${radius} miles.
 
-    const prompt = `You are a local marketing expert helping a ${trade} contractor maximize their Facebook Marketplace reach.
+List up to 24 real, incorporated cities and towns within ${radius} miles of ${home.city}, including any across a state line. Do not include ${home.city} itself, neighborhoods or counties. Put the places with the most homes first.
 
-Their home base: ${origin.city}, ${origin.state_id} (zip: ${zipCode})
-Drive radius: ${radiusMiles} miles
-Areas within radius (sorted by population): ${JSON.stringify(topAreas.map(a => ({ city: a.city, state: a.state, distance: a.distance, population: a.population })))}
-
-Return a JSON object with this exact shape:
+Return JSON in exactly this shape:
 {
-  "homeCity": "${origin.city}",
-  "homeState": "${origin.state_id}",
-  "totalAreas": <number of areas found>,
-  "topTargets": [
-    {
-      "city": "City Name",
-      "state": "ST",
-      "distance": 4.2,
-      "population": 45000,
-      "priority": "high" | "medium" | "low",
-      "reason": "One specific sentence explaining why a ${trade} should prioritize this area (homeowners, density, competition, etc.)"
-    }
-    // include ALL areas, ranked by your recommendation (high priority first)
-  ],
-  "serviceAreaText": "Ready-to-paste text for their Facebook Marketplace listing describing their service area. Should sound natural, list the top cities, and end with 'and surrounding areas'. Around 2-3 sentences.",
-  "proTip": "One specific tip for how a ${trade} should use this service area info in their FB Marketplace listings to get more inquiries."
-}
-
-Only return valid JSON. No markdown fences.`;
+  "towns": [{ "city": "Town Name", "state": "ST", "priority": "high" | "medium" | "low", "reason": "One short sentence on why a ${tradeName} might work there. No numbers or statistics." }],
+  "proTip": "One practical tip for using a service area in a Facebook Marketplace listing for a ${tradeName}. No numbers or statistics."
+}`;
 
     const result = await model.generateContent(prompt);
-    const text = result.response.text().trim().replace(/```json|```/g, "").trim();
-    const data = JSON.parse(text);
+    const data = JSON.parse(result.response.text());
+    const seen = new Set([`${home.city}|${home.state}`.toLowerCase()]);
+    const towns = (Array.isArray(data.towns) ? data.towns : []).slice(0, 24).filter((t: any) => {
+      const key = `${t?.city}|${t?.state}`.toLowerCase();
+      if (!t?.city || !t?.state || seen.has(key)) return false;
+      seen.add(key);
+      return true;
+    });
+    const checked = await Promise.all(towns.map(async (t: any) => ({ ...t, distance: await townDistance(home, String(t.city), String(t.state)) })));
+    const topTargets = checked
+      .filter((t) => t.distance !== null && t.distance <= radius)
+      .map((t) => ({ city: String(t.city), state: String(t.state), distance: t.distance as number, priority: PRIORITIES.includes(t.priority) ? t.priority : "medium", reason: String(t.reason || "") }))
+      .sort((a, b) => PRIORITIES.indexOf(a.priority) - PRIORITIES.indexOf(b.priority) || a.distance - b.distance);
 
-    return NextResponse.json(data);
+    const names = topTargets.slice(0, 8).map((t) => t.city);
+    const serviceAreaText = names.length
+      ? `Based in ${home.city}, ${home.state} and serving homes within about ${radius} miles, including ${names.join(", ")} and surrounding areas. Not sure if you’re in range? Send me a message with your town.`
+      : `Based in ${home.city}, ${home.state} and serving homes within about ${radius} miles. Not sure if you’re in range? Send me a message with your town.`;
+
+    return NextResponse.json({ homeCity: home.city, homeState: home.state, totalAreas: topTargets.length, topTargets, serviceAreaText, proTip: String(data.proTip || "") });
   } catch (err) {
     console.error("Service area checker error:", err);
     return NextResponse.json({ error: "Something went wrong. Please try again." }, { status: 500 });

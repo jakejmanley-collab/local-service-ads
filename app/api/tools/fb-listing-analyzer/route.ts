@@ -51,7 +51,8 @@ Rules:
 - Score honestly. A listing missing price, CTA, and trust signals should score 3-5, not 7-8.
 - whatsWorking should have 2-3 items maximum. Only cite things that are genuinely present in the listing.
 - whatsMissing should have 3-5 items. Be specific about what is actually missing from this listing.
-- The improvedListing must be a complete, ready-to-use Facebook Marketplace listing — not a template, not instructions. Write it as if you are the contractor.
+- The improvedListing must be a complete Facebook Marketplace listing, not instructions. Write it as if you are the contractor.
+- Never make up facts in improvedListing. Do not add a license, insurance, years of experience, prices, reviews, guarantees, a phone number or a city unless they are in the original listing. Where one of these would help, put a blank for the contractor to fill in, like [your city], [starting price] or [licensed and insured, if you are].
 - Do not be generic. Reference the specific trade, any details mentioned, and the actual gaps you found.`;
 
     const result = await model.generateContent(prompt);
