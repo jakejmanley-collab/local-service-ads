@@ -3,6 +3,7 @@ import { GoogleGenerativeAI } from "@google/generative-ai";
 // us-zips exports a default object mapping zip string -> { zip, lat, lng, city, state_id, state_name, population, density, county_name, timezone }
 // @ts-ignore
 import zips from "us-zips";
+import { withLimit } from '@/lib/usage';
 
 const STATE_MULTIPLIERS: Record<string, number> = {
   CA: 1.45, NY: 1.40, MA: 1.35, WA: 1.30, CT: 1.28, NJ: 1.27, AK: 1.25,
@@ -15,7 +16,7 @@ const STATE_MULTIPLIERS: Record<string, number> = {
   DE: 1.05, DC: 1.40,
 };
 
-export async function POST(req: NextRequest) {
+export const POST = withLimit('ai', async (req: NextRequest) => {
   try {
     const { trade, jobDescription, zipCode, jobSize, materialsSupplied } = await req.json();
 
@@ -103,7 +104,7 @@ Return a JSON object with this exact shape:
 Only return valid JSON. No markdown fences. No extra text.`;
 
     const genAI = new GoogleGenerativeAI(process.env.GEMINI_API_KEY!);
-    const model = genAI.getGenerativeModel({ model: "gemini-2.5-flash" });
+    const model = genAI.getGenerativeModel({ model: "gemini-2.5-flash", generationConfig: { maxOutputTokens: 8192 } });
 
     const result = await model.generateContent(prompt);
     const text = result.response.text().trim().replace(/```json|```/g, "").trim();
@@ -114,4 +115,4 @@ Only return valid JSON. No markdown fences. No extra text.`;
     console.error("Job pricing estimator error:", err);
     return NextResponse.json({ error: "Something went wrong. Please try again." }, { status: 500 });
   }
-}
+});

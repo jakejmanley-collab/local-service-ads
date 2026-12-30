@@ -1,5 +1,6 @@
 import { NextResponse } from 'next/server';
 import { sanitizeDoc } from '@/lib/docs';
+import { takeUsage } from '@/lib/usage';
 import { hashKey, loadRecord, newId, newKey, saveRecord } from '@/lib/docStore';
 
 export const dynamic = 'force-dynamic';
@@ -16,6 +17,8 @@ export async function POST(req: Request) {
     if (!clean.business.name || !clean.customer.name) {
       return NextResponse.json({ error: 'Add your business name and the customer’s name first.' }, { status: 400 });
     }
+    const stop = await takeUsage(req, 'doc');
+    if (stop) return stop;
     const id = newId();
     const key = newKey();
     await saveRecord({ id, doc: clean, status: 'sent', createdAt: new Date().toISOString(), ownerKeyHash: hashKey(key) });

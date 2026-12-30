@@ -1,14 +1,13 @@
 import { NextResponse } from 'next/server';
 import { getServiceSupabase } from '@/lib/supabase';
-
-const rateLimitMap = new Map();
+import { takeUsage } from '@/lib/usage';
 
 export async function POST(req: Request) {
   try {
     const adminSupabase = getServiceSupabase();
     const { trade } = await req.json();
 
-    if (!trade) return NextResponse.json({ error: 'Trade required' }, { status: 400 });
+    if (!trade || typeof trade !== 'string' || trade.length > 60) return NextResponse.json({ error: 'Trade required' }, { status: 400 });
 
     // Slugify the trade name
     const slug = trade.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/(^-|-$)/g, '');
@@ -31,11 +30,9 @@ export async function POST(req: Request) {
       return NextResponse.json({ photo1: img1, photo2: img2 });
     }
 
-    // 2. Simple Rate Limiting (3 fresh generations per IP)
-    const ip = req.headers.get('x-forwarded-for') || 'unknown';
-    const usage = rateLimitMap.get(ip) || 0;
-    if (usage >= 3) return NextResponse.json({ error: 'Limit reached for this session.' }, { status: 429 });
-    rateLimitMap.set(ip, usage + 1);
+    // 2. New images cost money, so only a few a day for the whole site
+    const stop = await takeUsage(req, 'image');
+    if (stop) return stop;
 
     // 3. Helper to Generate (Fal.ai) and Upload (Supabase)
     const generateAndUpload = async (prompt: string, name: string) => {

@@ -1,6 +1,7 @@
 import { NextResponse } from "next/server";
+import { withLimit } from '@/lib/usage';
 
-export async function POST(req: Request) {
+export const POST = withLimit('ai', async (req: Request) => {
   try {
     const { businessName, trade, services } = await req.json();
     const apiKey = process.env.GEMINI_API_KEY;
@@ -25,7 +26,8 @@ export async function POST(req: Request) {
             Return ONLY a JSON object with keys: "professional", "friendly", "aggressive", "tags".
             Each tone needs a "headline" and "description" key. No markdown formatting.`
           }]
-        }]
+        }],
+        generationConfig: { maxOutputTokens: 8192 }
       })
     });
 
@@ -45,4 +47,4 @@ export async function POST(req: Request) {
   } catch (error: any) {
     return NextResponse.json({ error: error.message }, { status: 500 });
   }
-}
+});

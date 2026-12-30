@@ -1,7 +1,8 @@
 import { NextResponse } from "next/server";
 import { getServiceSupabase } from "@/lib/supabase";
+import { withLimit } from '@/lib/usage';
 
-export async function POST(req: Request) {
+export const POST = withLimit('lead', async (req: Request) => {
   try {
     const { email, tool } = await req.json();
 
@@ -22,4 +23,4 @@ export async function POST(req: Request) {
     console.error(err);
     return NextResponse.json({ error: "Failed to save lead" }, { status: 500 });
   }
-}
+});
