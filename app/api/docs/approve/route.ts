@@ -1,6 +1,6 @@
 import { NextResponse } from 'next/server';
 import { Resend } from 'resend';
-import { loadRecord, saveApproval } from '@/lib/docStore';
+import { loadRecord, noteStatus, saveApproval } from '@/lib/docStore';
 import { money, quoteExpired, totals } from '@/lib/docs';
 
 export const dynamic = 'force-dynamic';
@@ -21,6 +21,8 @@ export async function POST(req: Request) {
     const approvedAt = new Date().toISOString();
     const first = await saveApproval(rec.id, { approvedAt, approvedBy: signer });
     if (!first) return NextResponse.json({ ok: true, approvedAt: (await loadRecord(rec.id))?.approvedAt });
+
+    if (rec.pro) await noteStatus(rec.id, 'approved');
 
     // Let the contractor know, when email sending is set up.
     const to = rec.doc.business.email;

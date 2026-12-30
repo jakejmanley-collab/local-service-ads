@@ -50,6 +50,7 @@ export interface SharedDocRecord {
   approvedAt?: string;
   approvedBy?: string;
   ownerKeyHash: string;
+  pro?: boolean; // sent from a paid account: no Aretifi line
 }
 
 export const emptyBusiness: BusinessInfo = { name: '', phone: '', email: '', address: '', license: '', logo: '' };

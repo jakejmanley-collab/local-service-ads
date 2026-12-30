@@ -1,62 +1,34 @@
 import { NextResponse } from 'next/server';
-import Stripe from 'stripe';
-import { getServiceSupabase } from '@/lib/supabase';
+import type Stripe from 'stripe';
+import { stripe, syncSubscription } from '@/lib/billing';
 
-// Initialize Stripe (we will add the key to Vercel later)
-const stripe = new Stripe(process.env.STRIPE_SECRET_KEY || '', {
-  apiVersion: '2023-10-16',
-});
+export const dynamic = 'force-dynamic'; // Stripe signs the exact bytes it sends
 
-// Stripe requires the raw body to verify the webhook signature
-export const dynamic = 'force-dynamic';
-
+// Stripe tells us when a subscription starts, renews, fails or ends.
 export async function POST(req: Request) {
   const body = await req.text();
-  const signature = req.headers.get('stripe-signature') as string;
-  const webhookSecret = process.env.STRIPE_WEBHOOK_SECRET;
-
-  let event;
-
+  let event: Stripe.Event;
   try {
-    if (!webhookSecret) throw new Error('Missing Stripe Webhook Secret');
-    // Verify this message actually came from Stripe
-    event = stripe.webhooks.constructEvent(body, signature, webhookSecret);
-  } catch (err: any) {
-    console.error(`Webhook signature verification failed: ${err.message}`);
-    return NextResponse.json({ error: err.message }, { status: 400 });
+    const secret = process.env.STRIPE_WEBHOOK_SECRET;
+    if (!secret) throw new Error('STRIPE_WEBHOOK_SECRET is missing');
+    event = stripe().webhooks.constructEvent(body, req.headers.get('stripe-signature') || '', secret);
+  } catch (e: any) {
+    console.error('Stripe signature check failed:', e.message);
+    return NextResponse.json({ error: 'Invalid signature' }, { status: 400 });
   }
 
-  // Handle the successful checkout event
-  if (event.type === 'checkout.session.completed') {
-    const session = event.data.object as Stripe.Checkout.Session;
-    
-    // Grab the customer's email from the checkout session
-    const customerEmail = session.customer_details?.email;
-    const sessionId = session.id;
-
-    if (customerEmail) {
-      const adminSupabase = getServiceSupabase();
-      
-      // Save the order to Supabase!
-      const { error } = await adminSupabase
-        .from('flyer_orders')
-        .insert([
-          {
-            customer_email: customerEmail,
-            stripe_session_id: sessionId,
-            status: 'needs_generation' // Triggers the next step in our workflow
-          }
-        ]);
-
-      if (error) {
-        console.error('Error inserting order to Supabase:', error);
-        return NextResponse.json({ error: 'Database error' }, { status: 500 });
-      }
-      
-      console.log(`Successfully recorded order for: ${customerEmail}`);
-    }
+  // Newer Stripe versions moved an invoice's subscription, so look in both places.
+  const o = event.data.object as any;
+  const ref = event.type.startsWith('customer.subscription.') ? o.id
+    : event.type === 'checkout.session.completed' || event.type.startsWith('invoice.') ? o.subscription ?? o.parent?.subscription_details?.subscription
+    : null;
+  const id = typeof ref === 'string' ? ref : ref?.id;
+  try {
+    // Payments for the other sites on this Stripe account come here too, and are ignored.
+    const ours = id ? await syncSubscription(id) : false;
+    return NextResponse.json({ received: true, ours });
+  } catch (e) {
+    console.error(`Stripe ${event.type} failed`, e);
+    return NextResponse.json({ error: 'Try again' }, { status: 500 }); // Stripe will resend it
   }
-
-  // Tell Stripe "We got the message, thanks!"
-  return NextResponse.json({ received: true });
 }

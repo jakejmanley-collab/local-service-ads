@@ -53,6 +53,21 @@ export async function markViewed(id: string) {
 /** Saves the approval. False means someone had already approved it, and theirs stands. */
 export const saveApproval = (id: string, approval: Approval) => saveNote(`${id}.approved.json`, approval);
 
+/** Takes a shared document offline for good, along with its view and approval. */
+export async function deleteRecord(id: string) {
+  if (!validId(id)) return;
+  const { error } = await getServiceSupabase().storage.from(BUCKET).remove(['', '.viewed', '.approved'].map((x) => `${id}${x}.json`));
+  if (error) throw new Error(error.message);
+}
+
+/** Keeps the owner's Pro list in step. Does nothing for documents sent without an account. */
+export async function noteStatus(id: string, status: 'viewed' | 'approved') {
+  let q = getServiceSupabase().from('pro_docs').update({ status }).eq('id', id);
+  if (status === 'viewed') q = q.eq('status', 'sent'); // never step back from approved
+  const { error } = await q;
+  if (error) console.error('Pro list not updated', id, error.message);
+}
+
 export async function loadRecord(id: string): Promise<SharedDocRecord | null> {
   noStore(); // status changes (viewed/approved) must never come from a cache
   if (!validId(id)) return null;
