@@ -65,17 +65,14 @@ export default function ServiceAreaWriterPage() {
   };
 
   return (
-    <main className="min-h-screen bg-zinc-950 text-white">
+    <main className="min-h-screen bg-white text-slate-900">
       {/* Hero */}
-      <section className="border-b border-zinc-800 bg-zinc-900">
-        <div className="max-w-3xl mx-auto px-6 py-16 text-center">
-          <span className="inline-block text-xs font-semibold tracking-widest uppercase text-amber-400 mb-4">
-            Free Tool
-          </span>
-          <h1 className="text-4xl sm:text-5xl font-extrabold tracking-tight text-white mb-4 leading-tight">
+      <section className="border-b border-slate-200 bg-white">
+        <div className="max-w-3xl mx-auto px-6 py-16 text-center">
+          <h1 className="text-4xl sm:text-5xl font-extrabold tracking-tight text-slate-900 mb-4 leading-tight">
             Service Area Page Writer
           </h1>
-          <p className="text-zinc-400 text-lg max-w-xl mx-auto">
+          <p className="text-slate-600 text-lg max-w-xl mx-auto">
             Generate an SEO-optimized service area section for your website.
             Rank in more cities and neighbourhoods without writing a word.
           </p>
@@ -84,17 +81,17 @@ export default function ServiceAreaWriterPage() {
 
       {/* Tool */}
       <section className="max-w-3xl mx-auto px-6 py-12">
-        <div className="bg-zinc-900 border border-zinc-800 rounded-2xl p-8">
+        <div className="bg-white border border-slate-200 rounded-2xl p-8">
           <div className="grid sm:grid-cols-2 gap-5 mb-5">
             {/* Trade */}
             <div>
-              <label className="block text-sm font-semibold text-zinc-300 mb-2">
-                Your Trade <span className="text-amber-400">*</span>
+              <label className="block text-sm font-semibold text-slate-700 mb-2">
+                Your Trade <span className="text-blue-700">*</span>
               </label>
               <select
                 value={trade}
                 onChange={(e) => setTrade(e.target.value)}
-                className="w-full bg-zinc-800 border border-zinc-700 text-white rounded-lg px-4 py-3 text-sm focus:outline-none focus:ring-2 focus:ring-amber-400 focus:border-transparent"
+                className="w-full bg-slate-50 border border-slate-300 text-slate-900 rounded-lg px-4 py-3 text-sm focus:outline-none focus:ring-2 focus:ring-blue-500/30 focus:border-transparent"
               >
                 <option value="">Select your trade…</option>
                 {TRADES.map((t) => (
@@ -107,46 +104,46 @@ export default function ServiceAreaWriterPage() {
 
             {/* Primary City */}
             <div>
-              <label className="block text-sm font-semibold text-zinc-300 mb-2">
-                Your Primary City <span className="text-amber-400">*</span>
+              <label className="block text-sm font-semibold text-slate-700 mb-2">
+                Your Primary City <span className="text-blue-700">*</span>
               </label>
               <input
                 type="text"
                 placeholder="e.g. Toronto, Calgary, Kitchener"
                 value={city}
                 onChange={(e) => setCity(e.target.value)}
-                className="w-full bg-zinc-800 border border-zinc-700 text-white rounded-lg px-4 py-3 text-sm placeholder-zinc-500 focus:outline-none focus:ring-2 focus:ring-amber-400 focus:border-transparent"
+                className="w-full bg-slate-50 border border-slate-300 text-slate-900 rounded-lg px-4 py-3 text-sm placeholder-slate-400 focus:outline-none focus:ring-2 focus:ring-blue-500/30 focus:border-transparent"
               />
             </div>
           </div>
 
           {/* Service Areas */}
           <div className="mb-5">
-            <label className="block text-sm font-semibold text-zinc-300 mb-2">
-              All Areas You Serve <span className="text-amber-400">*</span>
+            <label className="block text-sm font-semibold text-slate-700 mb-2">
+              All Areas You Serve <span className="text-blue-700">*</span>
             </label>
             <input
               type="text"
               placeholder="e.g. Mississauga, Brampton, Oakville, Burlington, Milton"
               value={areas}
               onChange={(e) => setAreas(e.target.value)}
-              className="w-full bg-zinc-800 border border-zinc-700 text-white rounded-lg px-4 py-3 text-sm placeholder-zinc-500 focus:outline-none focus:ring-2 focus:ring-amber-400 focus:border-transparent"
+              className="w-full bg-slate-50 border border-slate-300 text-slate-900 rounded-lg px-4 py-3 text-sm placeholder-slate-400 focus:outline-none focus:ring-2 focus:ring-blue-500/30 focus:border-transparent"
             />
-            <p className="text-xs text-zinc-500 mt-1">Separate each area with a comma.</p>
+            <p className="text-xs text-slate-500 mt-1">Separate each area with a comma.</p>
           </div>
 
           {/* Specialties */}
           <div className="mb-7">
-            <label className="block text-sm font-semibold text-zinc-300 mb-2">
+            <label className="block text-sm font-semibold text-slate-700 mb-2">
               Key Services{" "}
-              <span className="text-zinc-500 font-normal">(optional)</span>
+              <span className="text-slate-500 font-normal">(optional)</span>
             </label>
             <input
               type="text"
               placeholder="e.g. emergency repairs, free estimates, same-day service"
               value={specialties}
               onChange={(e) => setSpecialties(e.target.value)}
-              className="w-full bg-zinc-800 border border-zinc-700 text-white rounded-lg px-4 py-3 text-sm placeholder-zinc-500 focus:outline-none focus:ring-2 focus:ring-amber-400 focus:border-transparent"
+              className="w-full bg-slate-50 border border-slate-300 text-slate-900 rounded-lg px-4 py-3 text-sm placeholder-slate-400 focus:outline-none focus:ring-2 focus:ring-blue-500/30 focus:border-transparent"
             />
           </div>
 
@@ -154,7 +151,7 @@ export default function ServiceAreaWriterPage() {
           <button
             onClick={handleGenerate}
             disabled={!trade || !city || !areas || loading}
-            className="w-full bg-amber-400 hover:bg-amber-300 disabled:bg-zinc-700 disabled:text-zinc-500 disabled:cursor-not-allowed text-zinc-900 font-bold text-base py-4 rounded-xl transition-colors duration-150"
+            className="w-full bg-blue-600 hover:bg-blue-700 disabled:bg-slate-200 disabled:text-slate-500 disabled:cursor-not-allowed text-white font-bold text-base py-4 rounded-xl transition-colors duration-150"
           >
             {loading ? (
               <span className="flex items-center justify-center gap-2">
@@ -170,7 +167,7 @@ export default function ServiceAreaWriterPage() {
           </button>
 
           {error && (
-            <p className="mt-4 text-red-400 text-sm text-center">{error}</p>
+            <p className="mt-4 text-red-700 text-sm text-center">{error}</p>
           )}
         </div>
 
@@ -178,29 +175,29 @@ export default function ServiceAreaWriterPage() {
         {content && (
           <div className="mt-8">
             <div className="flex items-center justify-between mb-4">
-              <h2 className="text-xl font-bold text-white">Your Service Area Content</h2>
+              <h2 className="text-xl font-bold text-slate-900">Your Service Area Content</h2>
               <button
                 onClick={handleCopy}
-                className="text-sm text-amber-400 hover:text-amber-300 font-medium transition-colors"
+                className="text-sm text-blue-700 hover:text-blue-700 font-medium transition-colors"
               >
-                {copied ? "✓ Copied!" : "Copy"}
+                {copied ? "Copied" : "Copy"}
               </button>
             </div>
-            <div className="bg-zinc-900 border border-zinc-800 rounded-xl px-6 py-5 group hover:border-amber-400/40 transition-colors">
-              <p className="text-white text-sm leading-relaxed whitespace-pre-wrap">{content}</p>
+            <div className="bg-white border border-slate-200 rounded-xl px-6 py-5 group hover:border-blue-200 transition-colors">
+              <p className="text-slate-900 text-sm leading-relaxed whitespace-pre-wrap">{content}</p>
             </div>
 
             {/* Upsell nudge */}
-            <div className="mt-6 bg-amber-400/10 border border-amber-400/30 rounded-2xl px-6 py-5 text-center">
-              <p className="text-amber-300 font-semibold mb-1">
+            <div className="mt-6 bg-blue-50 border border-blue-200 rounded-2xl px-6 py-5 text-center">
+              <p className="text-blue-700 font-semibold mb-1">
                 Got the job? Send a pro estimate.
               </p>
-              <p className="text-zinc-400 text-sm mb-4">
+              <p className="text-slate-600 text-sm mb-4">
                 Make a clean, branded estimate in 2 minutes. Your customer can approve it online. Free.
               </p>
               <a
                 href="/estimate-maker"
-                className="inline-block bg-amber-400 hover:bg-amber-300 text-zinc-900 font-bold px-6 py-3 rounded-xl text-sm transition-colors"
+                className="inline-block bg-blue-600 hover:bg-blue-700 text-white font-bold px-6 py-3 rounded-xl text-sm transition-colors"
               >
                 Make a Free Estimate &rarr;
               </a>
@@ -211,11 +208,11 @@ export default function ServiceAreaWriterPage() {
 
       {/* SEO Content */}
       <section className="max-w-3xl mx-auto px-6 pb-20">
-        <div className="border-t border-zinc-800 pt-12">
-          <h2 className="text-2xl font-bold text-white mb-4">
+        <div className="border-t border-slate-200 pt-12">
+          <h2 className="text-2xl font-bold text-slate-900 mb-4">
             Why Service Area Pages Help Contractors Rank Locally
           </h2>
-          <div className="prose prose-invert prose-zinc max-w-none text-zinc-400 text-sm leading-relaxed space-y-4">
+          <div className="prose prose-slate max-w-none text-slate-600 text-sm leading-relaxed space-y-4">
             <p>
               Google wants to show searchers businesses that serve their specific location. If your website only mentions one city, you may be invisible to potential customers in nearby towns and neighbourhoods — even if you serve them every day.
             </p>

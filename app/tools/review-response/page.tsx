@@ -26,11 +26,11 @@ const TRADES = [
 ];
 
 const STAR_OPTIONS = [
-  { value: "5", label: "⭐⭐⭐⭐⭐ 5 stars" },
-  { value: "4", label: "⭐⭐⭐⭐ 4 stars" },
-  { value: "3", label: "⭐⭐⭐ 3 stars" },
-  { value: "2", label: "⭐⭐ 2 stars" },
-  { value: "1", label: "⭐ 1 star" },
+  { value: "5", label: "5 stars" },
+  { value: "4", label: "4 stars" },
+  { value: "3", label: "3 stars" },
+  { value: "2", label: "2 stars" },
+  { value: "1", label: "1 star" },
 ];
 
 export default function ReviewResponsePage() {
@@ -74,17 +74,14 @@ export default function ReviewResponsePage() {
   };
 
   return (
-    <main className="min-h-screen bg-zinc-950 text-white">
+    <main className="min-h-screen bg-white text-slate-900">
       {/* Hero */}
-      <section className="border-b border-zinc-800 bg-zinc-900">
-        <div className="max-w-3xl mx-auto px-6 py-16 text-center">
-          <span className="inline-block text-xs font-semibold tracking-widest uppercase text-amber-400 mb-4">
-            Free Tool
-          </span>
-          <h1 className="text-4xl sm:text-5xl font-extrabold tracking-tight text-white mb-4 leading-tight">
+      <section className="border-b border-slate-200 bg-white">
+        <div className="max-w-3xl mx-auto px-6 py-16 text-center">
+          <h1 className="text-4xl sm:text-5xl font-extrabold tracking-tight text-slate-900 mb-4 leading-tight">
             Review Response Generator
           </h1>
-          <p className="text-zinc-400 text-lg max-w-xl mx-auto">
+          <p className="text-slate-600 text-lg max-w-xl mx-auto">
             Generate a professional, on-brand response to any Google or Yelp
             review in seconds. Works for 5-star praise and tough 1-star
             complaints.
@@ -94,17 +91,17 @@ export default function ReviewResponsePage() {
 
       {/* Tool */}
       <section className="max-w-3xl mx-auto px-6 py-12">
-        <div className="bg-zinc-900 border border-zinc-800 rounded-2xl p-8">
+        <div className="bg-white border border-slate-200 rounded-2xl p-8">
           <div className="grid sm:grid-cols-2 gap-5 mb-5">
             {/* Trade */}
             <div>
-              <label className="block text-sm font-semibold text-zinc-300 mb-2">
-                Your Trade <span className="text-amber-400">*</span>
+              <label className="block text-sm font-semibold text-slate-700 mb-2">
+                Your Trade <span className="text-blue-700">*</span>
               </label>
               <select
                 value={trade}
                 onChange={(e) => setTrade(e.target.value)}
-                className="w-full bg-zinc-800 border border-zinc-700 text-white rounded-lg px-4 py-3 text-sm focus:outline-none focus:ring-2 focus:ring-amber-400 focus:border-transparent"
+                className="w-full bg-slate-50 border border-slate-300 text-slate-900 rounded-lg px-4 py-3 text-sm focus:outline-none focus:ring-2 focus:ring-blue-500/30 focus:border-transparent"
               >
                 <option value="">Select your trade…</option>
                 {TRADES.map((t) => (
@@ -117,27 +114,27 @@ export default function ReviewResponsePage() {
 
             {/* City */}
             <div>
-              <label className="block text-sm font-semibold text-zinc-300 mb-2">
-                Your City <span className="text-amber-400">*</span>
+              <label className="block text-sm font-semibold text-slate-700 mb-2">
+                Your City <span className="text-blue-700">*</span>
               </label>
               <input
                 type="text"
                 placeholder="e.g. Toronto, Calgary, Kitchener"
                 value={city}
                 onChange={(e) => setCity(e.target.value)}
-                className="w-full bg-zinc-800 border border-zinc-700 text-white rounded-lg px-4 py-3 text-sm placeholder-zinc-500 focus:outline-none focus:ring-2 focus:ring-amber-400 focus:border-transparent"
+                className="w-full bg-slate-50 border border-slate-300 text-slate-900 rounded-lg px-4 py-3 text-sm placeholder-slate-400 focus:outline-none focus:ring-2 focus:ring-blue-500/30 focus:border-transparent"
               />
             </div>
 
             {/* Star Rating */}
             <div>
-              <label className="block text-sm font-semibold text-zinc-300 mb-2">
-                Review Rating <span className="text-amber-400">*</span>
+              <label className="block text-sm font-semibold text-slate-700 mb-2">
+                Review Rating <span className="text-blue-700">*</span>
               </label>
               <select
                 value={stars}
                 onChange={(e) => setStars(e.target.value)}
-                className="w-full bg-zinc-800 border border-zinc-700 text-white rounded-lg px-4 py-3 text-sm focus:outline-none focus:ring-2 focus:ring-amber-400 focus:border-transparent"
+                className="w-full bg-slate-50 border border-slate-300 text-slate-900 rounded-lg px-4 py-3 text-sm focus:outline-none focus:ring-2 focus:ring-blue-500/30 focus:border-transparent"
               >
                 {STAR_OPTIONS.map((o) => (
                   <option key={o.value} value={o.value}>
@@ -149,31 +146,31 @@ export default function ReviewResponsePage() {
 
             {/* Customer Name */}
             <div>
-              <label className="block text-sm font-semibold text-zinc-300 mb-2">
+              <label className="block text-sm font-semibold text-slate-700 mb-2">
                 Customer Name{" "}
-                <span className="text-zinc-500 font-normal">(optional)</span>
+                <span className="text-slate-500 font-normal">(optional)</span>
               </label>
               <input
                 type="text"
                 placeholder="e.g. Sarah M."
                 value={customerName}
                 onChange={(e) => setCustomerName(e.target.value)}
-                className="w-full bg-zinc-800 border border-zinc-700 text-white rounded-lg px-4 py-3 text-sm placeholder-zinc-500 focus:outline-none focus:ring-2 focus:ring-amber-400 focus:border-transparent"
+                className="w-full bg-slate-50 border border-slate-300 text-slate-900 rounded-lg px-4 py-3 text-sm placeholder-slate-400 focus:outline-none focus:ring-2 focus:ring-blue-500/30 focus:border-transparent"
               />
             </div>
           </div>
 
           {/* Review Text */}
           <div className="mb-7">
-            <label className="block text-sm font-semibold text-zinc-300 mb-2">
-              Paste the Review <span className="text-amber-400">*</span>
+            <label className="block text-sm font-semibold text-slate-700 mb-2">
+              Paste the Review <span className="text-blue-700">*</span>
             </label>
             <textarea
               rows={4}
               placeholder="e.g. Great service! Mike showed up on time, fixed our drain quickly, and cleaned up after. Would definitely recommend."
               value={reviewText}
               onChange={(e) => setReviewText(e.target.value)}
-              className="w-full bg-zinc-800 border border-zinc-700 text-white rounded-lg px-4 py-3 text-sm placeholder-zinc-500 focus:outline-none focus:ring-2 focus:ring-amber-400 focus:border-transparent resize-none"
+              className="w-full bg-slate-50 border border-slate-300 text-slate-900 rounded-lg px-4 py-3 text-sm placeholder-slate-400 focus:outline-none focus:ring-2 focus:ring-blue-500/30 focus:border-transparent resize-none"
             />
           </div>
 
@@ -181,7 +178,7 @@ export default function ReviewResponsePage() {
           <button
             onClick={handleGenerate}
             disabled={!trade || !city || !reviewText || loading}
-            className="w-full bg-amber-400 hover:bg-amber-300 disabled:bg-zinc-700 disabled:text-zinc-500 disabled:cursor-not-allowed text-zinc-900 font-bold text-base py-4 rounded-xl transition-colors duration-150"
+            className="w-full bg-blue-600 hover:bg-blue-700 disabled:bg-slate-200 disabled:text-slate-500 disabled:cursor-not-allowed text-white font-bold text-base py-4 rounded-xl transition-colors duration-150"
           >
             {loading ? (
               <span className="flex items-center justify-center gap-2">
@@ -197,7 +194,7 @@ export default function ReviewResponsePage() {
           </button>
 
           {error && (
-            <p className="mt-4 text-red-400 text-sm text-center">{error}</p>
+            <p className="mt-4 text-red-700 text-sm text-center">{error}</p>
           )}
         </div>
 
@@ -205,29 +202,29 @@ export default function ReviewResponsePage() {
         {response && (
           <div className="mt-8">
             <div className="flex items-center justify-between mb-4">
-              <h2 className="text-xl font-bold text-white">Your Response</h2>
+              <h2 className="text-xl font-bold text-slate-900">Your Response</h2>
               <button
                 onClick={handleCopy}
-                className="text-sm text-amber-400 hover:text-amber-300 font-medium transition-colors"
+                className="text-sm text-blue-700 hover:text-blue-700 font-medium transition-colors"
               >
-                {copied ? "✓ Copied!" : "Copy"}
+                {copied ? "Copied" : "Copy"}
               </button>
             </div>
-            <div className="bg-zinc-900 border border-zinc-800 rounded-xl px-6 py-5 group hover:border-amber-400/40 transition-colors">
-              <p className="text-white text-sm leading-relaxed whitespace-pre-wrap">{response}</p>
+            <div className="bg-white border border-slate-200 rounded-xl px-6 py-5 group hover:border-blue-200 transition-colors">
+              <p className="text-slate-900 text-sm leading-relaxed whitespace-pre-wrap">{response}</p>
             </div>
 
             {/* Upsell nudge */}
-            <div className="mt-6 bg-amber-400/10 border border-amber-400/30 rounded-2xl px-6 py-5 text-center">
-              <p className="text-amber-300 font-semibold mb-1">
+            <div className="mt-6 bg-blue-50 border border-blue-200 rounded-2xl px-6 py-5 text-center">
+              <p className="text-blue-700 font-semibold mb-1">
                 Got the job? Send a pro estimate.
               </p>
-              <p className="text-zinc-400 text-sm mb-4">
+              <p className="text-slate-600 text-sm mb-4">
                 Make a clean, branded estimate in 2 minutes. Your customer can approve it online. Free.
               </p>
               <a
                 href="/estimate-maker"
-                className="inline-block bg-amber-400 hover:bg-amber-300 text-zinc-900 font-bold px-6 py-3 rounded-xl text-sm transition-colors"
+                className="inline-block bg-blue-600 hover:bg-blue-700 text-white font-bold px-6 py-3 rounded-xl text-sm transition-colors"
               >
                 Make a Free Estimate &rarr;
               </a>
@@ -238,11 +235,11 @@ export default function ReviewResponsePage() {
 
       {/* SEO Content */}
       <section className="max-w-3xl mx-auto px-6 pb-20">
-        <div className="border-t border-zinc-800 pt-12">
-          <h2 className="text-2xl font-bold text-white mb-4">
+        <div className="border-t border-slate-200 pt-12">
+          <h2 className="text-2xl font-bold text-slate-900 mb-4">
             Why Responding to Reviews Matters for Contractors
           </h2>
-          <div className="prose prose-invert prose-zinc max-w-none text-zinc-400 text-sm leading-relaxed space-y-4">
+          <div className="prose prose-slate max-w-none text-slate-600 text-sm leading-relaxed space-y-4">
             <p>
               When a homeowner searches for a plumber, electrician, or landscaper, they read the reviews — but they also notice who responds to them. Responding to every review, good or bad, signals that you're an attentive, professional business owner who cares about customers.
             </p>

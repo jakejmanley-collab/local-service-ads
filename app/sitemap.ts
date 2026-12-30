@@ -1,6 +1,7 @@
 import { MetadataRoute } from 'next';
 import { createClient } from '@supabase/supabase-js';
 import { TEMPLATE_PAGES } from '@/lib/templates';
+import { CALCULATORS } from '@/lib/calculators';
 
 const supabase = createClient(
   process.env.NEXT_PUBLIC_SUPABASE_URL!,
@@ -30,17 +31,19 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     'headline-generator', 'bio-writer', 'review-response', 'estimate-email', 'gbp-description',
     'service-area-writer', 'voicemail-script', 'job-posting', 'fb-listing-analyzer',
     'service-area-checker', 'job-pricing-estimator', 'before-after-tool', 'shadowban-checker',
-    'cross-platform-formatter',
+    'cross-platform-formatter', 'payment-reminder',
   ];
 
   return [
     page('/', 1, 'weekly'),
     page('/estimate-maker', 0.95, 'weekly'),
+    page('/quote-maker', 0.95, 'weekly'),
     page('/invoice-maker', 0.95, 'weekly'),
     page('/receipt-maker', 0.95, 'weekly'),
     page('/templates', 0.9, 'weekly'),
     ...TEMPLATE_PAGES.map((t) => page(`/templates/${t.slug}`, 0.85)),
     page('/tools', 0.8, 'weekly'),
+    ...CALCULATORS.map((c) => page(`/tools/${c.slug}`, 0.85)),
     ...toolPages.map((t) => page(`/tools/${t}`, 0.7)),
     page('/locations', 0.5),
     ...(articles || []).map((a) => ({

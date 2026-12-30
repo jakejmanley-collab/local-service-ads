@@ -1,4 +1,4 @@
-// Trade-specific estimate, invoice & receipt template pages (/templates/[slug]).
+// Trade-specific estimate, quote, invoice & receipt template pages (/templates/[slug]).
 import type { DocKind, LineItem } from '@/lib/docs';
 
 export interface Trade {
@@ -315,9 +315,17 @@ export interface TemplatePage {
 // Only trades people actually search receipts for (Keyword Planner, Dec 2026).
 export const RECEIPT_TRADES = ['contractor', 'plumbing', 'cleaning', 'handyman', 'roofing'];
 
-export const TEMPLATE_PAGES: TemplatePage[] = TRADES.flatMap((trade) =>
-  (RECEIPT_TRADES.includes(trade.key) ? (['estimate', 'invoice', 'receipt'] as DocKind[]) : (['estimate', 'invoice'] as DocKind[])).map((kind) => ({ slug: `${trade.key}-${kind}-template`, trade, kind }))
-);
+// The same for quotes. Each one needs its own copy in lib/quoteCopy.ts.
+export const QUOTE_TRADES = ['contractor', 'roofing', 'electrical', 'hvac', 'painting', 'handyman', 'lawn-care'];
+
+export const kindsFor = (key: string): DocKind[] => [
+  'estimate',
+  ...(QUOTE_TRADES.includes(key) ? (['quote'] as DocKind[]) : []),
+  'invoice',
+  ...(RECEIPT_TRADES.includes(key) ? (['receipt'] as DocKind[]) : []),
+];
+
+export const TEMPLATE_PAGES: TemplatePage[] = TRADES.flatMap((trade) => kindsFor(trade.key).map((kind) => ({ slug: `${trade.key}-${kind}-template`, trade, kind })));
 
 export function findTemplate(slug: string) {
   return TEMPLATE_PAGES.find((t) => t.slug === slug);

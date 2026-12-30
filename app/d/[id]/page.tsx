@@ -4,7 +4,7 @@ import { notFound } from 'next/navigation';
 import DocPreview from '@/components/docs/DocPreview';
 import SharedDocActions from '@/components/docs/SharedDocActions';
 import { loadRecord } from '@/lib/docStore';
-import { DOC_LABEL, money, totals } from '@/lib/docs';
+import { DOC_LABEL, money, quoteExpired, totals } from '@/lib/docs';
 
 export const dynamic = 'force-dynamic';
 
@@ -23,6 +23,7 @@ export default async function SharedDocPage({ params }: { params: { id: string }
   const rec = await loadRecord(params.id);
   if (!rec) notFound();
   const { doc } = rec;
+  const makes = doc.kind === 'receipt' || doc.kind === 'quote' ? doc.kind : 'estimate';
 
   return (
     <div className="bg-slate-100 min-h-screen py-8 px-4">
@@ -39,11 +40,12 @@ export default async function SharedDocPage({ params }: { params: { id: string }
           paymentLink={doc.paymentLink}
           businessName={doc.business.name}
           businessPhone={doc.business.phone}
+          expiredOn={quoteExpired(doc) ? doc.dueDate : undefined}
         />
         <div className="no-print text-center text-sm text-slate-500 py-4">
           Run a trade business?{' '}
-          <Link href={doc.kind === 'receipt' ? '/receipt-maker' : '/estimate-maker'} className="font-bold text-blue-600 hover:underline">
-            Make {doc.kind === 'receipt' ? 'receipts' : 'estimates'} like this free →
+          <Link href={`/${makes}-maker`} className="font-bold text-blue-600 hover:underline">
+            Make {makes}s like this free →
           </Link>
         </div>
       </div>

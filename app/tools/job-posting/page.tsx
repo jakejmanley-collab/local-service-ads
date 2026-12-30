@@ -74,17 +74,14 @@ export default function JobPostingPage() {
   };
 
   return (
-    <main className="min-h-screen bg-zinc-950 text-white">
+    <main className="min-h-screen bg-white text-slate-900">
       {/* Hero */}
-      <section className="border-b border-zinc-800 bg-zinc-900">
-        <div className="max-w-3xl mx-auto px-6 py-16 text-center">
-          <span className="inline-block text-xs font-semibold tracking-widest uppercase text-amber-400 mb-4">
-            Free Tool
-          </span>
-          <h1 className="text-4xl sm:text-5xl font-extrabold tracking-tight text-white mb-4 leading-tight">
+      <section className="border-b border-slate-200 bg-white">
+        <div className="max-w-3xl mx-auto px-6 py-16 text-center">
+          <h1 className="text-4xl sm:text-5xl font-extrabold tracking-tight text-slate-900 mb-4 leading-tight">
             Contractor Job Posting Writer
           </h1>
-          <p className="text-zinc-400 text-lg max-w-xl mx-auto">
+          <p className="text-slate-600 text-lg max-w-xl mx-auto">
             Generate a professional help-wanted ad for your trade business in
             seconds. Post it on Indeed, Facebook, Kijiji, or anywhere you
             recruit.
@@ -94,17 +91,17 @@ export default function JobPostingPage() {
 
       {/* Tool */}
       <section className="max-w-3xl mx-auto px-6 py-12">
-        <div className="bg-zinc-900 border border-zinc-800 rounded-2xl p-8">
+        <div className="bg-white border border-slate-200 rounded-2xl p-8">
           <div className="grid sm:grid-cols-2 gap-5 mb-5">
             {/* Trade */}
             <div>
-              <label className="block text-sm font-semibold text-zinc-300 mb-2">
-                Your Trade <span className="text-amber-400">*</span>
+              <label className="block text-sm font-semibold text-slate-700 mb-2">
+                Your Trade <span className="text-blue-700">*</span>
               </label>
               <select
                 value={trade}
                 onChange={(e) => setTrade(e.target.value)}
-                className="w-full bg-zinc-800 border border-zinc-700 text-white rounded-lg px-4 py-3 text-sm focus:outline-none focus:ring-2 focus:ring-amber-400 focus:border-transparent"
+                className="w-full bg-slate-50 border border-slate-300 text-slate-900 rounded-lg px-4 py-3 text-sm focus:outline-none focus:ring-2 focus:ring-blue-500/30 focus:border-transparent"
               >
                 <option value="">Select your trade…</option>
                 {TRADES.map((t) => (
@@ -117,27 +114,27 @@ export default function JobPostingPage() {
 
             {/* City */}
             <div>
-              <label className="block text-sm font-semibold text-zinc-300 mb-2">
-                Your City <span className="text-amber-400">*</span>
+              <label className="block text-sm font-semibold text-slate-700 mb-2">
+                Your City <span className="text-blue-700">*</span>
               </label>
               <input
                 type="text"
                 placeholder="e.g. Toronto, Calgary, Kitchener"
                 value={city}
                 onChange={(e) => setCity(e.target.value)}
-                className="w-full bg-zinc-800 border border-zinc-700 text-white rounded-lg px-4 py-3 text-sm placeholder-zinc-500 focus:outline-none focus:ring-2 focus:ring-amber-400 focus:border-transparent"
+                className="w-full bg-slate-50 border border-slate-300 text-slate-900 rounded-lg px-4 py-3 text-sm placeholder-slate-400 focus:outline-none focus:ring-2 focus:ring-blue-500/30 focus:border-transparent"
               />
             </div>
 
             {/* Position Type */}
             <div>
-              <label className="block text-sm font-semibold text-zinc-300 mb-2">
-                Position Type <span className="text-amber-400">*</span>
+              <label className="block text-sm font-semibold text-slate-700 mb-2">
+                Position Type <span className="text-blue-700">*</span>
               </label>
               <select
                 value={positionType}
                 onChange={(e) => setPositionType(e.target.value)}
-                className="w-full bg-zinc-800 border border-zinc-700 text-white rounded-lg px-4 py-3 text-sm focus:outline-none focus:ring-2 focus:ring-amber-400 focus:border-transparent"
+                className="w-full bg-slate-50 border border-slate-300 text-slate-900 rounded-lg px-4 py-3 text-sm focus:outline-none focus:ring-2 focus:ring-blue-500/30 focus:border-transparent"
               >
                 {POSITION_TYPES.map((p) => (
                   <option key={p.value} value={p.value}>
@@ -149,62 +146,62 @@ export default function JobPostingPage() {
 
             {/* Business Name */}
             <div>
-              <label className="block text-sm font-semibold text-zinc-300 mb-2">
+              <label className="block text-sm font-semibold text-slate-700 mb-2">
                 Business Name{" "}
-                <span className="text-zinc-500 font-normal">(optional)</span>
+                <span className="text-slate-500 font-normal">(optional)</span>
               </label>
               <input
                 type="text"
                 placeholder="e.g. Thompson Plumbing & Drain"
                 value={businessName}
                 onChange={(e) => setBusinessName(e.target.value)}
-                className="w-full bg-zinc-800 border border-zinc-700 text-white rounded-lg px-4 py-3 text-sm placeholder-zinc-500 focus:outline-none focus:ring-2 focus:ring-amber-400 focus:border-transparent"
+                className="w-full bg-slate-50 border border-slate-300 text-slate-900 rounded-lg px-4 py-3 text-sm placeholder-slate-400 focus:outline-none focus:ring-2 focus:ring-blue-500/30 focus:border-transparent"
               />
             </div>
 
             {/* Experience Required */}
             <div>
-              <label className="block text-sm font-semibold text-zinc-300 mb-2">
+              <label className="block text-sm font-semibold text-slate-700 mb-2">
                 Experience Required{" "}
-                <span className="text-zinc-500 font-normal">(optional)</span>
+                <span className="text-slate-500 font-normal">(optional)</span>
               </label>
               <input
                 type="text"
                 placeholder="e.g. 2+ years, journeyman license, any level"
                 value={experience}
                 onChange={(e) => setExperience(e.target.value)}
-                className="w-full bg-zinc-800 border border-zinc-700 text-white rounded-lg px-4 py-3 text-sm placeholder-zinc-500 focus:outline-none focus:ring-2 focus:ring-amber-400 focus:border-transparent"
+                className="w-full bg-slate-50 border border-slate-300 text-slate-900 rounded-lg px-4 py-3 text-sm placeholder-slate-400 focus:outline-none focus:ring-2 focus:ring-blue-500/30 focus:border-transparent"
               />
             </div>
 
             {/* Pay Range */}
             <div>
-              <label className="block text-sm font-semibold text-zinc-300 mb-2">
+              <label className="block text-sm font-semibold text-slate-700 mb-2">
                 Pay Range{" "}
-                <span className="text-zinc-500 font-normal">(optional)</span>
+                <span className="text-slate-500 font-normal">(optional)</span>
               </label>
               <input
                 type="text"
                 placeholder="e.g. $28–$35/hr, $70k–$90k/year"
                 value={payRange}
                 onChange={(e) => setPayRange(e.target.value)}
-                className="w-full bg-zinc-800 border border-zinc-700 text-white rounded-lg px-4 py-3 text-sm placeholder-zinc-500 focus:outline-none focus:ring-2 focus:ring-amber-400 focus:border-transparent"
+                className="w-full bg-slate-50 border border-slate-300 text-slate-900 rounded-lg px-4 py-3 text-sm placeholder-slate-400 focus:outline-none focus:ring-2 focus:ring-blue-500/30 focus:border-transparent"
               />
             </div>
           </div>
 
           {/* Perks */}
           <div className="mb-7">
-            <label className="block text-sm font-semibold text-zinc-300 mb-2">
+            <label className="block text-sm font-semibold text-slate-700 mb-2">
               Perks / Benefits{" "}
-              <span className="text-zinc-500 font-normal">(optional)</span>
+              <span className="text-slate-500 font-normal">(optional)</span>
             </label>
             <input
               type="text"
               placeholder="e.g. company truck, tool allowance, flexible hours, paid holidays"
               value={perks}
               onChange={(e) => setPerks(e.target.value)}
-              className="w-full bg-zinc-800 border border-zinc-700 text-white rounded-lg px-4 py-3 text-sm placeholder-zinc-500 focus:outline-none focus:ring-2 focus:ring-amber-400 focus:border-transparent"
+              className="w-full bg-slate-50 border border-slate-300 text-slate-900 rounded-lg px-4 py-3 text-sm placeholder-slate-400 focus:outline-none focus:ring-2 focus:ring-blue-500/30 focus:border-transparent"
             />
           </div>
 
@@ -212,7 +209,7 @@ export default function JobPostingPage() {
           <button
             onClick={handleGenerate}
             disabled={!trade || !city || loading}
-            className="w-full bg-amber-400 hover:bg-amber-300 disabled:bg-zinc-700 disabled:text-zinc-500 disabled:cursor-not-allowed text-zinc-900 font-bold text-base py-4 rounded-xl transition-colors duration-150"
+            className="w-full bg-blue-600 hover:bg-blue-700 disabled:bg-slate-200 disabled:text-slate-500 disabled:cursor-not-allowed text-white font-bold text-base py-4 rounded-xl transition-colors duration-150"
           >
             {loading ? (
               <span className="flex items-center justify-center gap-2">
@@ -228,7 +225,7 @@ export default function JobPostingPage() {
           </button>
 
           {error && (
-            <p className="mt-4 text-red-400 text-sm text-center">{error}</p>
+            <p className="mt-4 text-red-700 text-sm text-center">{error}</p>
           )}
         </div>
 
@@ -236,54 +233,54 @@ export default function JobPostingPage() {
         {result && (
           <div className="mt-8 space-y-4">
             <div className="flex items-center justify-between">
-              <h2 className="text-xl font-bold text-white">Your Job Posting</h2>
+              <h2 className="text-xl font-bold text-slate-900">Your Job Posting</h2>
               <button
                 onClick={() => handleCopy(`${result.title}\n\n${result.posting}`, "all")}
-                className="text-sm text-amber-400 hover:text-amber-300 font-medium transition-colors"
+                className="text-sm text-blue-700 hover:text-blue-700 font-medium transition-colors"
               >
-                {copied === "all" ? "✓ Copied all!" : "Copy all"}
+                {copied === "all" ? "Copied all" : "Copy all"}
               </button>
             </div>
 
             {/* Title */}
-            <div className="bg-zinc-900 border border-zinc-800 rounded-xl px-5 py-4 group hover:border-amber-400/40 transition-colors">
+            <div className="bg-white border border-slate-200 rounded-xl px-5 py-4 group hover:border-blue-200 transition-colors">
               <div className="flex items-center justify-between mb-2">
-                <span className="text-xs font-semibold tracking-widest uppercase text-amber-400">Job Title</span>
+                <span className="text-xs font-semibold tracking-widest uppercase text-blue-700">Job Title</span>
                 <button
                   onClick={() => handleCopy(result.title, "title")}
-                  className="text-xs text-zinc-500 group-hover:text-amber-400 font-semibold transition-colors"
+                  className="text-xs text-slate-500 group-hover:text-blue-700 font-semibold transition-colors"
                 >
-                  {copied === "title" ? "✓ Copied" : "Copy"}
+                  {copied === "title" ? "Copied" : "Copy"}
                 </button>
               </div>
-              <p className="text-white text-sm font-medium">{result.title}</p>
+              <p className="text-slate-900 text-sm font-medium">{result.title}</p>
             </div>
 
             {/* Posting Body */}
-            <div className="bg-zinc-900 border border-zinc-800 rounded-xl px-5 py-4 group hover:border-amber-400/40 transition-colors">
+            <div className="bg-white border border-slate-200 rounded-xl px-5 py-4 group hover:border-blue-200 transition-colors">
               <div className="flex items-center justify-between mb-2">
-                <span className="text-xs font-semibold tracking-widest uppercase text-amber-400">Posting</span>
+                <span className="text-xs font-semibold tracking-widest uppercase text-blue-700">Posting</span>
                 <button
                   onClick={() => handleCopy(result.posting, "posting")}
-                  className="text-xs text-zinc-500 group-hover:text-amber-400 font-semibold transition-colors"
+                  className="text-xs text-slate-500 group-hover:text-blue-700 font-semibold transition-colors"
                 >
-                  {copied === "posting" ? "✓ Copied" : "Copy"}
+                  {copied === "posting" ? "Copied" : "Copy"}
                 </button>
               </div>
-              <p className="text-white text-sm leading-relaxed whitespace-pre-wrap">{result.posting}</p>
+              <p className="text-slate-900 text-sm leading-relaxed whitespace-pre-wrap">{result.posting}</p>
             </div>
 
             {/* Upsell nudge */}
-            <div className="mt-4 bg-amber-400/10 border border-amber-400/30 rounded-2xl px-6 py-5 text-center">
-              <p className="text-amber-300 font-semibold mb-1">
+            <div className="mt-4 bg-blue-50 border border-blue-200 rounded-2xl px-6 py-5 text-center">
+              <p className="text-blue-700 font-semibold mb-1">
                 Got the job? Send a pro estimate.
               </p>
-              <p className="text-zinc-400 text-sm mb-4">
+              <p className="text-slate-600 text-sm mb-4">
                 Make a clean, branded estimate in 2 minutes. Your customer can approve it online. Free.
               </p>
               <a
                 href="/estimate-maker"
-                className="inline-block bg-amber-400 hover:bg-amber-300 text-zinc-900 font-bold px-6 py-3 rounded-xl text-sm transition-colors"
+                className="inline-block bg-blue-600 hover:bg-blue-700 text-white font-bold px-6 py-3 rounded-xl text-sm transition-colors"
               >
                 Make a Free Estimate &rarr;
               </a>
@@ -294,11 +291,11 @@ export default function JobPostingPage() {
 
       {/* SEO Content */}
       <section className="max-w-3xl mx-auto px-6 pb-20">
-        <div className="border-t border-zinc-800 pt-12">
-          <h2 className="text-2xl font-bold text-white mb-4">
+        <div className="border-t border-slate-200 pt-12">
+          <h2 className="text-2xl font-bold text-slate-900 mb-4">
             How to Write a Job Posting That Attracts Reliable Tradespeople
           </h2>
-          <div className="prose prose-invert prose-zinc max-w-none text-zinc-400 text-sm leading-relaxed space-y-4">
+          <div className="prose prose-slate max-w-none text-slate-600 text-sm leading-relaxed space-y-4">
             <p>
               Finding good help is one of the hardest parts of running a trades business. A well-written job posting filters out bad fits and attracts serious candidates — but most contractor job ads are too vague or too intimidating to get quality responses.
             </p>

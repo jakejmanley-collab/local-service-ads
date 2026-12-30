@@ -102,37 +102,34 @@ export default function ServiceAreaCheckerPage() {
   const priorityBadge = (priority: TopTarget["priority"]) => {
     if (priority === "high") {
       return (
-        <span className="inline-block text-xs font-bold px-2 py-0.5 rounded-full bg-amber-400/20 text-amber-400 border border-amber-400/30">
+        <span className="inline-block text-xs font-bold px-2 py-0.5 rounded-full bg-blue-50 text-blue-700 border border-blue-200">
           High
         </span>
       );
     }
     if (priority === "medium") {
       return (
-        <span className="inline-block text-xs font-bold px-2 py-0.5 rounded-full bg-zinc-700 text-zinc-300 border border-zinc-600">
+        <span className="inline-block text-xs font-bold px-2 py-0.5 rounded-full bg-slate-200 text-slate-700 border border-slate-300">
           Med
         </span>
       );
     }
     return (
-      <span className="inline-block text-xs font-bold px-2 py-0.5 rounded-full bg-zinc-800 text-zinc-500 border border-zinc-700">
+      <span className="inline-block text-xs font-bold px-2 py-0.5 rounded-full bg-slate-50 text-slate-500 border border-slate-300">
         Low
       </span>
     );
   };
 
   return (
-    <main className="min-h-screen bg-zinc-950 text-white">
+    <main className="min-h-screen bg-white text-slate-900">
       {/* Hero */}
-      <section className="border-b border-zinc-800 bg-zinc-900">
-        <div className="max-w-3xl mx-auto px-6 py-16 text-center">
-          <span className="inline-block text-xs font-semibold tracking-widest uppercase text-amber-400 mb-4">
-            Free Tool
-          </span>
-          <h1 className="text-4xl sm:text-5xl font-extrabold tracking-tight text-white mb-4 leading-tight">
+      <section className="border-b border-slate-200 bg-white">
+        <div className="max-w-3xl mx-auto px-6 py-16 text-center">
+          <h1 className="text-4xl sm:text-5xl font-extrabold tracking-tight text-slate-900 mb-4 leading-tight">
             Service Area Checker
           </h1>
-          <p className="text-zinc-400 text-lg max-w-xl mx-auto">
+          <p className="text-slate-600 text-lg max-w-xl mx-auto">
             Enter your zip code and drive radius to get a ranked list of cities
             to target — plus ready-to-paste Facebook Marketplace service area
             text.
@@ -142,12 +139,12 @@ export default function ServiceAreaCheckerPage() {
 
       {/* Tool */}
       <section className="max-w-3xl mx-auto px-6 py-12">
-        <div className="bg-zinc-900 border border-zinc-800 rounded-2xl p-8">
+        <div className="bg-white border border-slate-200 rounded-2xl p-8">
           <div className="grid sm:grid-cols-2 gap-5 mb-5">
             {/* Zip Code */}
             <div>
-              <label className="block text-sm font-semibold text-zinc-300 mb-2">
-                Your Zip Code <span className="text-amber-400">*</span>
+              <label className="block text-sm font-semibold text-slate-700 mb-2">
+                Your Zip Code <span className="text-blue-700">*</span>
               </label>
               <input
                 type="text"
@@ -155,20 +152,20 @@ export default function ServiceAreaCheckerPage() {
                 value={zipCode}
                 onChange={(e) => setZipCode(e.target.value.replace(/\D/g, "").slice(0, 5))}
                 maxLength={5}
-                className="w-full bg-zinc-800 border border-zinc-700 text-white rounded-lg px-4 py-3 text-sm placeholder-zinc-500 focus:outline-none focus:ring-2 focus:ring-amber-400 focus:border-transparent"
+                className="w-full bg-slate-50 border border-slate-300 text-slate-900 rounded-lg px-4 py-3 text-sm placeholder-slate-400 focus:outline-none focus:ring-2 focus:ring-blue-500/30 focus:border-transparent"
               />
-              <p className="text-xs text-zinc-500 mt-1">Currently supports US zip codes only.</p>
+              <p className="text-xs text-slate-500 mt-1">Currently supports US zip codes only.</p>
             </div>
 
             {/* Trade */}
             <div>
-              <label className="block text-sm font-semibold text-zinc-300 mb-2">
-                Your Trade <span className="text-amber-400">*</span>
+              <label className="block text-sm font-semibold text-slate-700 mb-2">
+                Your Trade <span className="text-blue-700">*</span>
               </label>
               <select
                 value={trade}
                 onChange={(e) => setTrade(e.target.value)}
-                className="w-full bg-zinc-800 border border-zinc-700 text-white rounded-lg px-4 py-3 text-sm focus:outline-none focus:ring-2 focus:ring-amber-400 focus:border-transparent"
+                className="w-full bg-slate-50 border border-slate-300 text-slate-900 rounded-lg px-4 py-3 text-sm focus:outline-none focus:ring-2 focus:ring-blue-500/30 focus:border-transparent"
               >
                 <option value="">Select your trade…</option>
                 {TRADES.map((t) => (
@@ -182,11 +179,11 @@ export default function ServiceAreaCheckerPage() {
 
           {/* Radius Slider */}
           <div className="mb-7">
-            <label className="block text-sm font-semibold text-zinc-300 mb-1">
+            <label className="block text-sm font-semibold text-slate-700 mb-1">
               How far will you drive?
             </label>
             <div className="flex items-center gap-4 mb-2">
-              <span className="text-2xl font-extrabold text-amber-400 tabular-nums w-28">
+              <span className="text-2xl font-extrabold text-blue-700 tabular-nums w-28">
                 {radiusMiles} miles
               </span>
             </div>
@@ -197,14 +194,14 @@ export default function ServiceAreaCheckerPage() {
               step={5}
               value={radiusMiles}
               onChange={(e) => setRadiusMiles(Number(e.target.value))}
-              className="w-full accent-amber-400 cursor-pointer"
+              className="w-full accent-blue-600 cursor-pointer"
             />
             <div className="flex justify-between mt-1">
               {RADIUS_TICKS.map((tick) => (
                 <span
                   key={tick}
                   className={`text-xs font-medium ${
-                    radiusMiles === tick ? "text-amber-400" : "text-zinc-500"
+                    radiusMiles === tick ? "text-blue-700" : "text-slate-500"
                   }`}
                 >
                   {tick}
@@ -217,7 +214,7 @@ export default function ServiceAreaCheckerPage() {
           <button
             onClick={handleCheck}
             disabled={!zipCode || zipCode.length !== 5 || !trade || loading}
-            className="w-full bg-amber-400 hover:bg-amber-300 disabled:bg-zinc-700 disabled:text-zinc-500 disabled:cursor-not-allowed text-zinc-900 font-bold text-base py-4 rounded-xl transition-colors duration-150"
+            className="w-full bg-blue-600 hover:bg-blue-700 disabled:bg-slate-200 disabled:text-slate-500 disabled:cursor-not-allowed text-white font-bold text-base py-4 rounded-xl transition-colors duration-150"
           >
             {loading ? (
               <span className="flex items-center justify-center gap-2">
@@ -244,7 +241,7 @@ export default function ServiceAreaCheckerPage() {
           </button>
 
           {error && (
-            <p className="mt-4 text-red-400 text-sm text-center">{error}</p>
+            <p className="mt-4 text-red-700 text-sm text-center">{error}</p>
           )}
         </div>
 
@@ -252,43 +249,42 @@ export default function ServiceAreaCheckerPage() {
         {result && (
           <div className="mt-8 space-y-6">
             {/* Coverage Summary Bar */}
-            <div className="bg-zinc-900 border border-zinc-800 rounded-2xl px-6 py-4 flex flex-wrap items-center gap-3 text-sm">
-              <span className="text-zinc-400">📍</span>
-              <span className="text-white font-semibold">
+            <div className="bg-white border border-slate-200 rounded-2xl px-6 py-4 flex flex-wrap items-center gap-3 text-sm">
+              <span className="text-slate-900 font-semibold">
                 {result.homeCity}, {result.homeState}
               </span>
-              <span className="text-zinc-600">·</span>
-              <span className="text-zinc-300">{radiusMiles} mile radius</span>
-              <span className="text-zinc-600">·</span>
-              <span className="text-amber-400 font-bold">
+              <span className="text-slate-400">·</span>
+              <span className="text-slate-700">{radiusMiles} mile radius</span>
+              <span className="text-slate-400">·</span>
+              <span className="text-blue-700 font-bold">
                 {result.totalAreas} cities covered
               </span>
             </div>
 
             {/* Top Targets */}
             <div>
-              <h2 className="text-xl font-bold text-white mb-4">Top Target Areas</h2>
+              <h2 className="text-xl font-bold text-slate-900 mb-4">Top Target Areas</h2>
               <div className="space-y-3">
                 {result.topTargets.map((target, i) => (
                   <div
                     key={i}
-                    className="bg-zinc-900 border border-zinc-800 rounded-xl px-5 py-4 hover:border-zinc-700 transition-colors"
+                    className="bg-white border border-slate-200 rounded-xl px-5 py-4 hover:border-slate-300 transition-colors"
                   >
                     <div className="flex items-start justify-between gap-3">
                       <div className="flex items-center gap-3 flex-wrap">
-                        <span className="text-white font-semibold">
+                        <span className="text-slate-900 font-semibold">
                           {target.city}, {target.state}
                         </span>
                         {priorityBadge(target.priority)}
                       </div>
                       <div className="text-right shrink-0">
-                        <div className="text-xs text-zinc-500">{target.distance} mi away</div>
-                        <div className="text-xs text-zinc-500">
+                        <div className="text-xs text-slate-500">{target.distance} mi away</div>
+                        <div className="text-xs text-slate-500">
                           {target.population.toLocaleString()} pop.
                         </div>
                       </div>
                     </div>
-                    <p className="text-zinc-400 text-sm mt-2">{target.reason}</p>
+                    <p className="text-slate-600 text-sm mt-2">{target.reason}</p>
                   </div>
                 ))}
               </div>
@@ -296,26 +292,26 @@ export default function ServiceAreaCheckerPage() {
 
             {/* Service Area Text */}
             <div>
-              <h2 className="text-xl font-bold text-white mb-3">
+              <h2 className="text-xl font-bold text-slate-900 mb-3">
                 Ready-to-Paste Service Area Text
               </h2>
-              <div className="bg-zinc-900 border border-zinc-800 rounded-xl p-5">
-                <p className="text-zinc-200 text-sm leading-relaxed mb-4">
+              <div className="bg-white border border-slate-200 rounded-xl p-5">
+                <p className="text-slate-800 text-sm leading-relaxed mb-4">
                   {result.serviceAreaText}
                 </p>
                 <button
                   onClick={handleCopyServiceArea}
-                  className="w-full bg-amber-400 hover:bg-amber-300 text-zinc-900 font-bold text-sm py-3 rounded-lg transition-colors"
+                  className="w-full bg-blue-600 hover:bg-blue-700 text-white font-bold text-sm py-3 rounded-lg transition-colors"
                 >
-                  {copied ? "✓ Copied!" : "Copy Service Area Text"}
+                  {copied ? "Copied" : "Copy Service Area Text"}
                 </button>
               </div>
             </div>
 
             {/* Lead Capture */}
             {showLeadCapture && (
-              <div className="bg-zinc-900 border border-amber-400/40 rounded-2xl px-6 py-5">
-                <p className="text-white font-semibold mb-1">
+              <div className="bg-white border border-blue-200 rounded-2xl px-6 py-5">
+                <p className="text-slate-900 font-semibold mb-1">
                   Want us to let you know when we add new free tools?
                 </p>
                 <div className="flex gap-2 mt-3">
@@ -324,19 +320,19 @@ export default function ServiceAreaCheckerPage() {
                     placeholder="your@email.com"
                     value={leadEmail}
                     onChange={(e) => setLeadEmail(e.target.value)}
-                    className="flex-1 bg-zinc-800 border border-zinc-700 text-white rounded-lg px-4 py-2.5 text-sm placeholder-zinc-500 focus:outline-none focus:ring-2 focus:ring-amber-400 focus:border-transparent"
+                    className="flex-1 bg-slate-50 border border-slate-300 text-slate-900 rounded-lg px-4 py-2.5 text-sm placeholder-slate-400 focus:outline-none focus:ring-2 focus:ring-blue-500/30 focus:border-transparent"
                   />
                   <button
                     onClick={handleLeadSubmit}
                     disabled={leadLoading || !leadEmail.includes("@")}
-                    className="bg-amber-400 hover:bg-amber-300 disabled:bg-zinc-700 disabled:text-zinc-500 text-zinc-900 font-bold px-4 py-2.5 rounded-lg text-sm transition-colors whitespace-nowrap"
+                    className="bg-blue-600 hover:bg-blue-700 disabled:bg-slate-200 disabled:text-slate-500 text-white font-bold px-4 py-2.5 rounded-lg text-sm transition-colors whitespace-nowrap"
                   >
                     {leadLoading ? "Sending…" : "Yes, keep me posted"}
                   </button>
                 </div>
                 <button
                   onClick={() => setShowLeadCapture(false)}
-                  className="mt-3 text-xs text-zinc-500 hover:text-zinc-400 transition-colors"
+                  className="mt-3 text-xs text-slate-500 hover:text-slate-700 transition-colors"
                 >
                   No thanks
                 </button>
@@ -345,30 +341,30 @@ export default function ServiceAreaCheckerPage() {
 
             {/* Submitted confirmation */}
             {leadSubmitted && (
-              <div className="bg-zinc-900 border border-zinc-700 rounded-2xl px-6 py-4 text-center">
-                <p className="text-zinc-300 text-sm">✓ Got it — check your inbox soon.</p>
+              <div className="bg-white border border-slate-300 rounded-2xl px-6 py-4 text-center">
+                <p className="text-slate-700 text-sm">Got it. Check your inbox soon.</p>
               </div>
             )}
 
             {/* Pro Tip */}
-            <div className="border-l-4 border-amber-400 bg-zinc-900 rounded-r-xl px-5 py-4">
-              <p className="text-xs font-semibold uppercase tracking-widest text-amber-400 mb-1">
+            <div className="border-l-4 border-blue-600 bg-white rounded-r-xl px-5 py-4">
+              <p className="text-xs font-semibold uppercase tracking-widest text-blue-700 mb-1">
                 Pro Tip
               </p>
-              <p className="text-zinc-300 text-sm leading-relaxed">{result.proTip}</p>
+              <p className="text-slate-700 text-sm leading-relaxed">{result.proTip}</p>
             </div>
 
             {/* Upsell */}
-            <div className="bg-amber-400/10 border border-amber-400/30 rounded-2xl px-6 py-6 text-center">
-              <p className="text-amber-300 font-semibold mb-2">
+            <div className="bg-blue-50 border border-blue-200 rounded-2xl px-6 py-6 text-center">
+              <p className="text-blue-700 font-semibold mb-2">
                 Got the job? Send a pro estimate.
               </p>
-              <p className="text-zinc-400 text-sm mb-5">
+              <p className="text-slate-600 text-sm mb-5">
                 Make a clean, branded estimate in 2 minutes. Your customer can approve it online. Free.
               </p>
               <a
                 href="/estimate-maker"
-                className="inline-block bg-amber-400 hover:bg-amber-300 text-zinc-900 font-bold px-6 py-3 rounded-xl text-sm transition-colors"
+                className="inline-block bg-blue-600 hover:bg-blue-700 text-white font-bold px-6 py-3 rounded-xl text-sm transition-colors"
               >
                 Make a Free Estimate &rarr;
               </a>
@@ -379,11 +375,11 @@ export default function ServiceAreaCheckerPage() {
 
       {/* SEO Content */}
       <section className="max-w-3xl mx-auto px-6 pb-20">
-        <div className="border-t border-zinc-800 pt-12">
-          <h2 className="text-2xl font-bold text-white mb-4">
+        <div className="border-t border-slate-200 pt-12">
+          <h2 className="text-2xl font-bold text-slate-900 mb-4">
             Why Your Service Area Matters on Facebook Marketplace
           </h2>
-          <div className="prose prose-invert prose-zinc max-w-none text-zinc-400 text-sm leading-relaxed space-y-4">
+          <div className="prose prose-slate max-w-none text-slate-600 text-sm leading-relaxed space-y-4">
             <p>
               Most contractors write something like "serving the greater metro
               area" — which tells customers nothing. A specific, well-written

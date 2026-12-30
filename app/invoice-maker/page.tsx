@@ -1,4 +1,5 @@
 import type { Metadata } from 'next';
+import MakerHero from '@/components/MakerHero';
 import DocMaker from '@/components/docs/DocMaker';
 import { AppSchema, FaqSection, HowItWorks, LATE_PAY_STAT, RelatedLinks, StatCallout } from '@/components/docs/SeoSections';
 
@@ -37,21 +38,17 @@ const faqs = [
 
 export default function InvoiceMakerPage() {
   return (
-    <div className="bg-slate-50">
+    <div>
       <AppSchema name="Aretifi Invoice Maker" description="Free online invoice maker for contractors and trade businesses." url="https://www.aretifi.com/invoice-maker" />
-      <section className="max-w-4xl mx-auto px-6 pt-12 pb-8 text-center no-print">
-        <p className="inline-block bg-blue-100 text-blue-700 font-bold px-4 py-1.5 rounded-full text-sm mb-4">Free · No signup · Works on your phone</p>
-        <h1 className="text-4xl sm:text-5xl font-extrabold tracking-tight mb-4">Free Invoice Maker for Contractors</h1>
-        <p className="text-lg text-slate-600 max-w-2xl mx-auto">
-          Bill for the job in two minutes. Add your logo, tax and any deposit, then download a PDF or send a link with a Pay now button.
-        </p>
-      </section>
+      <MakerHero title="Free invoice maker for contractors">
+        Bill for the job in two minutes. Add your logo, tax and any deposit, then download a PDF or send a link with a Pay now button.
+      </MakerHero>
 
       <DocMaker kind="invoice" />
 
       <div className="max-w-4xl mx-auto px-6 py-16 space-y-14 no-print">
         <section>
-          <h2 className="text-2xl font-extrabold mb-4">How it works</h2>
+          <h2 className="text-3xl font-extrabold mb-6">How it works</h2>
           <HowItWorks
             steps={[
               { title: 'Add your details once', body: 'Business name, phone, logo and license number are saved on your device.' },
@@ -84,7 +81,7 @@ export default function InvoiceMakerPage() {
         <FaqSection faqs={faqs} />
 
         <section>
-          <h2 className="text-xl font-extrabold mb-3">Invoice templates by trade</h2>
+          <h2 className="text-2xl font-extrabold mb-3">Invoice templates by trade</h2>
           <RelatedLinks
             links={[
               { href: '/templates/contractor-invoice-template', label: 'Contractor invoice template' },

@@ -1,19 +1,22 @@
 import { NextResponse } from 'next/server';
 import { Resend } from 'resend';
 import { loadRecord, saveRecord } from '@/lib/docStore';
-import { money, totals } from '@/lib/docs';
+import { money, quoteExpired, totals } from '@/lib/docs';
 
 export const dynamic = 'force-dynamic';
 
-// The customer approves an estimate from the shared link.
+// The customer approves an estimate, or accepts a quote, from the shared link.
 export async function POST(req: Request) {
   try {
     const { id, name } = await req.json();
     const rec = await loadRecord(String(id || ''));
-    if (!rec || rec.doc.kind !== 'estimate') return NextResponse.json({ error: 'Not found' }, { status: 404 });
+    if (!rec || (rec.doc.kind !== 'estimate' && rec.doc.kind !== 'quote')) return NextResponse.json({ error: 'Not found' }, { status: 404 });
+    const kind = rec.doc.kind;
+    const did = kind === 'quote' ? 'accepted' : 'approved';
     const signer = String(name || '').trim().slice(0, 120);
-    if (signer.length < 2) return NextResponse.json({ error: 'Please type your name to approve.' }, { status: 400 });
+    if (signer.length < 2) return NextResponse.json({ error: `Please type your name to ${kind === 'quote' ? 'accept' : 'approve'}.` }, { status: 400 });
     if (rec.status === 'approved') return NextResponse.json({ ok: true, approvedAt: rec.approvedAt });
+    if (quoteExpired(rec.doc)) return NextResponse.json({ error: 'This quote has expired. Please ask for an up-to-date one.' }, { status: 409 });
 
     rec.status = 'approved';
     rec.approvedAt = new Date().toISOString();
@@ -30,8 +33,8 @@ export async function POST(req: Request) {
         await resend.emails.send({
           from: 'Aretifi <hello@aretifi.com>',
           to,
-          subject: `✅ ${signer} approved estimate #${rec.doc.number} (${total})`,
-          text: `Good news! ${signer} approved your estimate #${rec.doc.number} for ${total}.\n\nView it: ${url}\n\nWhen the job is done, open your estimate maker and click "Turn into invoice".\n\n— Aretifi`,
+          subject: `✅ ${signer} ${did} ${kind} #${rec.doc.number} (${total})`,
+          text: `Good news! ${signer} ${did} your ${kind} #${rec.doc.number} for ${total}.\n\nView it: ${url}\n\nWhen the job is done, open your ${kind} maker and click "Turn into invoice".\n\n— Aretifi`,
         });
       } catch (e) {
         console.error('approval email failed', e);

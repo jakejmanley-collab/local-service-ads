@@ -31,9 +31,9 @@ export default function LeadForm({ tool, cta = 'Notify me' }: { tool: string; ct
         value={email}
         onChange={(e) => setEmail(e.target.value)}
         placeholder="you@business.com"
-        className="flex-1 border border-slate-300 rounded-lg px-3 py-2 text-sm"
+        className="field flex-1" aria-label="Your email"
       />
-      <button disabled={state === 'busy'} className="bg-slate-900 text-white font-bold px-4 py-2 rounded-lg text-sm disabled:opacity-60">
+      <button disabled={state === 'busy'} className="btn btn-primary">
         {state === 'busy' ? 'Saving…' : cta}
       </button>
       {state === 'error' && <p className="text-red-600 text-sm">Something went wrong. Try again.</p>}

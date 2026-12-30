@@ -1,9 +1,9 @@
-// Shared types and math for estimates, invoices and receipts (used by the maker, the
+// Shared types and math for estimates, quotes, invoices and receipts (used by the maker, the
 // public share page and the API).
 
-export type DocKind = 'estimate' | 'invoice' | 'receipt';
+export type DocKind = 'estimate' | 'quote' | 'invoice' | 'receipt';
 
-export const DOC_LABEL: Record<DocKind, string> = { estimate: 'Estimate', invoice: 'Invoice', receipt: 'Receipt' };
+export const DOC_LABEL: Record<DocKind, string> = { estimate: 'Estimate', quote: 'Quote', invoice: 'Invoice', receipt: 'Receipt' };
 
 export const PAYMENT_METHODS = ['Cash', 'Check', 'Credit card', 'Debit card', 'Bank transfer', 'Zelle', 'Venmo', 'PayPal', 'Other'];
 
@@ -26,16 +26,17 @@ export interface DocData {
   kind: DocKind;
   number: string;
   date: string; // YYYY-MM-DD (receipt: date paid)
-  dueDate: string; // estimate: valid until; invoice: due date; receipt: unused
+  dueDate: string; // estimate and quote: valid until; invoice: due date; receipt: unused
   business: BusinessInfo;
   customer: { name: string; address: string; email: string; phone: string };
   jobTitle: string;
   items: LineItem[];
   taxRate: number; // percent
   discount: number; // flat amount
-  deposit: number; // estimate: deposit requested; invoice: already paid; receipt: amount paid (0 = paid in full)
+  deposit: number; // estimate and quote: deposit requested; invoice: already paid; receipt: amount paid (0 = paid in full)
   notes: string;
   paymentLink: string; // contractor's own Stripe/Square/PayPal/Venmo link
+  exclusions?: string; // quotes only: what the fixed price does not cover
   paymentMethod?: string; // receipts only
   paymentRef?: string; // receipts only: check number or transaction ID
 }
@@ -60,12 +61,16 @@ export function today(offsetDays = 0) {
   return new Date(d.getTime() - tz).toISOString().slice(0, 10);
 }
 
+const ESTIMATE_NOTES = 'Thanks for the opportunity. Prices are good for 30 days. Any extra work will be quoted before it starts.';
+const QUOTE_NOTES = 'Thanks for the opportunity. This is a fixed price for the work listed. Any extra work will be priced and agreed before it starts.';
+
 export function blankDoc(kind: DocKind, business: BusinessInfo = emptyBusiness, items?: LineItem[]): DocData {
   return {
     kind,
-    number: { estimate: 'EST-1001', invoice: 'INV-1001', receipt: 'REC-1001' }[kind],
+    number: { estimate: 'EST-1001', quote: 'QUO-1001', invoice: 'INV-1001', receipt: 'REC-1001' }[kind],
     date: today(),
-    dueDate: kind === 'receipt' ? '' : today(kind === 'estimate' ? 30 : 14),
+    // Invoices are due right away unless changed: asking for payment now is what gets it.
+    dueDate: kind === 'receipt' ? '' : today(kind === 'invoice' ? 0 : 30),
     business,
     customer: { name: '', address: '', email: '', phone: '' },
     jobTitle: '',
@@ -73,10 +78,7 @@ export function blankDoc(kind: DocKind, business: BusinessInfo = emptyBusiness, 
     taxRate: 0,
     discount: 0,
     deposit: 0,
-    notes:
-      kind === 'estimate'
-        ? 'Thanks for the opportunity. Prices are good for 30 days. Any extra work will be quoted before it starts.'
-        : 'Thank you for your business!',
+    notes: kind === 'estimate' ? ESTIMATE_NOTES : kind === 'quote' ? QUOTE_NOTES : 'Thank you for your business!',
     paymentLink: '',
   };
 }
@@ -105,22 +107,44 @@ export function fmtDate(iso: string) {
   return new Date(y, m - 1, d).toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric' });
 }
 
-/** Turn an estimate into an invoice: same job and items, new number and dates. */
+/** Turn an estimate into a fixed-price quote: same job and items, new number, dates and closing note. */
+export function toQuote(doc: DocData): DocData {
+  const num = doc.number.replace(/^EST/i, 'QUO');
+  return {
+    ...doc,
+    kind: 'quote',
+    number: num === doc.number ? `QUO-${doc.number}` : num,
+    date: today(),
+    dueDate: today(30),
+    notes: doc.notes.replace(ESTIMATE_NOTES, QUOTE_NOTES),
+    exclusions: '',
+  };
+}
+
+/** A quote can't be accepted once its last day is over everywhere (so no time zone loses its final hours). */
+export function quoteExpired(doc: DocData, now = Date.now()) {
+  if (doc.kind !== 'quote' || !doc.dueDate) return false;
+  const lastDay = Date.parse(`${doc.dueDate}T00:00:00Z`);
+  return Number.isFinite(lastDay) && now >= lastDay + 36 * 60 * 60 * 1000;
+}
+
+/** Turn an estimate or quote into an invoice: same job and items, new number and dates. */
 export function toInvoice(doc: DocData): DocData {
-  const num = doc.number.replace(/^EST/i, 'INV');
+  const num = doc.number.replace(/^(EST|QUO)/i, 'INV');
   return {
     ...doc,
     kind: 'invoice',
     number: num === doc.number ? `INV-${doc.number}` : num,
     date: today(),
-    dueDate: today(14),
+    dueDate: today(),
     notes: 'Thank you for your business!',
+    exclusions: '',
   };
 }
 
 /** Turn a paid invoice into a receipt: same job and items, dated today, paid in full unless changed. */
 export function toReceipt(doc: DocData): DocData {
-  const num = doc.number.replace(/^(INV|EST)/i, 'REC');
+  const num = doc.number.replace(/^(INV|EST|QUO)/i, 'REC');
   return {
     ...doc,
     kind: 'receipt',
@@ -129,6 +153,7 @@ export function toReceipt(doc: DocData): DocData {
     dueDate: '',
     deposit: 0,
     notes: 'Thank you for your business!',
+    exclusions: '',
     paymentLink: '',
     paymentMethod: '',
     paymentRef: '',
@@ -144,7 +169,7 @@ export function sanitizeDoc(input: unknown): DocData | null {
     const n = Number(v);
     return Number.isFinite(n) ? Math.max(Math.min(n, 1e9), -1e9) : 0;
   };
-  if (d.kind !== 'estimate' && d.kind !== 'invoice' && d.kind !== 'receipt') return null;
+  if (d.kind !== 'estimate' && d.kind !== 'quote' && d.kind !== 'invoice' && d.kind !== 'receipt') return null;
   const logo = str(d.business?.logo, 200_000);
   const link = str(d.paymentLink, 500);
   return {
@@ -176,6 +201,7 @@ export function sanitizeDoc(input: unknown): DocData | null {
     discount: Math.max(num(d.discount), 0),
     deposit: Math.max(num(d.deposit), 0),
     notes: str(d.notes, 2000),
+    exclusions: d.kind === 'quote' ? str(d.exclusions, 1000) : '',
     paymentLink: /^https:\/\//i.test(link) ? link : '',
     paymentMethod: str(d.paymentMethod, 40),
     paymentRef: str(d.paymentRef, 60),
