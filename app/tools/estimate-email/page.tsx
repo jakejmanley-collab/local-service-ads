@@ -67,17 +67,14 @@ export default function EstimateEmailPage() {
   };
 
   return (
-    <main className="min-h-screen bg-zinc-950 text-white">
+    <main className="min-h-screen bg-white text-slate-900">
       {/* Hero */}
-      <section className="border-b border-zinc-800 bg-zinc-900">
-        <div className="max-w-3xl mx-auto px-6 py-16 text-center">
-          <span className="inline-block text-xs font-semibold tracking-widest uppercase text-amber-400 mb-4">
-            Free Tool
-          </span>
-          <h1 className="text-4xl sm:text-5xl font-extrabold tracking-tight text-white mb-4 leading-tight">
+      <section className="border-b border-slate-200 bg-white">
+        <div className="max-w-3xl mx-auto px-6 py-16 text-center">
+          <h1 className="text-4xl sm:text-5xl font-extrabold tracking-tight text-slate-900 mb-4 leading-tight">
             Estimate Follow-Up Email Generator
           </h1>
-          <p className="text-zinc-400 text-lg max-w-xl mx-auto">
+          <p className="text-slate-600 text-lg max-w-xl mx-auto">
             Write a professional follow-up email after giving a quote. Close
             more jobs by following up the right way — without sounding pushy.
           </p>
@@ -86,17 +83,17 @@ export default function EstimateEmailPage() {
 
       {/* Tool */}
       <section className="max-w-3xl mx-auto px-6 py-12">
-        <div className="bg-zinc-900 border border-zinc-800 rounded-2xl p-8">
+        <div className="bg-white border border-slate-200 rounded-2xl p-8">
           <div className="grid sm:grid-cols-2 gap-5 mb-5">
             {/* Trade */}
             <div>
-              <label className="block text-sm font-semibold text-zinc-300 mb-2">
-                Your Trade <span className="text-amber-400">*</span>
+              <label className="block text-sm font-semibold text-slate-700 mb-2">
+                Your Trade <span className="text-blue-700">*</span>
               </label>
               <select
                 value={trade}
                 onChange={(e) => setTrade(e.target.value)}
-                className="w-full bg-zinc-800 border border-zinc-700 text-white rounded-lg px-4 py-3 text-sm focus:outline-none focus:ring-2 focus:ring-amber-400 focus:border-transparent"
+                className="w-full bg-slate-50 border border-slate-300 text-slate-900 rounded-lg px-4 py-3 text-sm focus:outline-none focus:ring-2 focus:ring-blue-500/30 focus:border-transparent"
               >
                 <option value="">Select your trade…</option>
                 {TRADES.map((t) => (
@@ -109,74 +106,74 @@ export default function EstimateEmailPage() {
 
             {/* City */}
             <div>
-              <label className="block text-sm font-semibold text-zinc-300 mb-2">
-                Your City <span className="text-amber-400">*</span>
+              <label className="block text-sm font-semibold text-slate-700 mb-2">
+                Your City <span className="text-blue-700">*</span>
               </label>
               <input
                 type="text"
                 placeholder="e.g. Toronto, Calgary, Kitchener"
                 value={city}
                 onChange={(e) => setCity(e.target.value)}
-                className="w-full bg-zinc-800 border border-zinc-700 text-white rounded-lg px-4 py-3 text-sm placeholder-zinc-500 focus:outline-none focus:ring-2 focus:ring-amber-400 focus:border-transparent"
+                className="w-full bg-slate-50 border border-slate-300 text-slate-900 rounded-lg px-4 py-3 text-sm placeholder-slate-400 focus:outline-none focus:ring-2 focus:ring-blue-500/30 focus:border-transparent"
               />
             </div>
 
             {/* Your Name */}
             <div>
-              <label className="block text-sm font-semibold text-zinc-300 mb-2">
-                Your Name <span className="text-amber-400">*</span>
+              <label className="block text-sm font-semibold text-slate-700 mb-2">
+                Your Name <span className="text-blue-700">*</span>
               </label>
               <input
                 type="text"
                 placeholder="e.g. Mike Thompson"
                 value={yourName}
                 onChange={(e) => setYourName(e.target.value)}
-                className="w-full bg-zinc-800 border border-zinc-700 text-white rounded-lg px-4 py-3 text-sm placeholder-zinc-500 focus:outline-none focus:ring-2 focus:ring-amber-400 focus:border-transparent"
+                className="w-full bg-slate-50 border border-slate-300 text-slate-900 rounded-lg px-4 py-3 text-sm placeholder-slate-400 focus:outline-none focus:ring-2 focus:ring-blue-500/30 focus:border-transparent"
               />
             </div>
 
             {/* Customer Name */}
             <div>
-              <label className="block text-sm font-semibold text-zinc-300 mb-2">
+              <label className="block text-sm font-semibold text-slate-700 mb-2">
                 Customer Name{" "}
-                <span className="text-zinc-500 font-normal">(optional)</span>
+                <span className="text-slate-500 font-normal">(optional)</span>
               </label>
               <input
                 type="text"
                 placeholder="e.g. John or the Smiths"
                 value={customerName}
                 onChange={(e) => setCustomerName(e.target.value)}
-                className="w-full bg-zinc-800 border border-zinc-700 text-white rounded-lg px-4 py-3 text-sm placeholder-zinc-500 focus:outline-none focus:ring-2 focus:ring-amber-400 focus:border-transparent"
+                className="w-full bg-slate-50 border border-slate-300 text-slate-900 rounded-lg px-4 py-3 text-sm placeholder-slate-400 focus:outline-none focus:ring-2 focus:ring-blue-500/30 focus:border-transparent"
               />
             </div>
           </div>
 
           {/* Job Description */}
           <div className="mb-5">
-            <label className="block text-sm font-semibold text-zinc-300 mb-2">
-              Job Description <span className="text-amber-400">*</span>
+            <label className="block text-sm font-semibold text-slate-700 mb-2">
+              Job Description <span className="text-blue-700">*</span>
             </label>
             <input
               type="text"
               placeholder="e.g. replace hot water tank, fix basement leak, full kitchen repaint"
               value={jobDescription}
               onChange={(e) => setJobDescription(e.target.value)}
-              className="w-full bg-zinc-800 border border-zinc-700 text-white rounded-lg px-4 py-3 text-sm placeholder-zinc-500 focus:outline-none focus:ring-2 focus:ring-amber-400 focus:border-transparent"
+              className="w-full bg-slate-50 border border-slate-300 text-slate-900 rounded-lg px-4 py-3 text-sm placeholder-slate-400 focus:outline-none focus:ring-2 focus:ring-blue-500/30 focus:border-transparent"
             />
           </div>
 
           {/* Estimate Amount */}
           <div className="mb-7">
-            <label className="block text-sm font-semibold text-zinc-300 mb-2">
+            <label className="block text-sm font-semibold text-slate-700 mb-2">
               Estimate Amount{" "}
-              <span className="text-zinc-500 font-normal">(optional)</span>
+              <span className="text-slate-500 font-normal">(optional)</span>
             </label>
             <input
               type="text"
               placeholder="e.g. $850 or $800–$1,000"
               value={estimateAmount}
               onChange={(e) => setEstimateAmount(e.target.value)}
-              className="w-full bg-zinc-800 border border-zinc-700 text-white rounded-lg px-4 py-3 text-sm placeholder-zinc-500 focus:outline-none focus:ring-2 focus:ring-amber-400 focus:border-transparent"
+              className="w-full bg-slate-50 border border-slate-300 text-slate-900 rounded-lg px-4 py-3 text-sm placeholder-slate-400 focus:outline-none focus:ring-2 focus:ring-blue-500/30 focus:border-transparent"
             />
           </div>
 
@@ -184,7 +181,7 @@ export default function EstimateEmailPage() {
           <button
             onClick={handleGenerate}
             disabled={!trade || !city || !yourName || !jobDescription || loading}
-            className="w-full bg-amber-400 hover:bg-amber-300 disabled:bg-zinc-700 disabled:text-zinc-500 disabled:cursor-not-allowed text-zinc-900 font-bold text-base py-4 rounded-xl transition-colors duration-150"
+            className="w-full bg-blue-600 hover:bg-blue-700 disabled:bg-slate-200 disabled:text-slate-500 disabled:cursor-not-allowed text-white font-bold text-base py-4 rounded-xl transition-colors duration-150"
           >
             {loading ? (
               <span className="flex items-center justify-center gap-2">
@@ -200,7 +197,7 @@ export default function EstimateEmailPage() {
           </button>
 
           {error && (
-            <p className="mt-4 text-red-400 text-sm text-center">{error}</p>
+            <p className="mt-4 text-red-700 text-sm text-center">{error}</p>
           )}
         </div>
 
@@ -208,54 +205,54 @@ export default function EstimateEmailPage() {
         {result && (
           <div className="mt-8 space-y-4">
             <div className="flex items-center justify-between">
-              <h2 className="text-xl font-bold text-white">Your Email</h2>
+              <h2 className="text-xl font-bold text-slate-900">Your Email</h2>
               <button
                 onClick={() => handleCopy(`Subject: ${result.subject}\n\n${result.body}`, "all")}
-                className="text-sm text-amber-400 hover:text-amber-300 font-medium transition-colors"
+                className="text-sm text-blue-700 hover:text-blue-700 font-medium transition-colors"
               >
-                {copied === "all" ? "✓ Copied all!" : "Copy all"}
+                {copied === "all" ? "Copied all" : "Copy all"}
               </button>
             </div>
 
             {/* Subject */}
-            <div className="bg-zinc-900 border border-zinc-800 rounded-xl px-5 py-4 group hover:border-amber-400/40 transition-colors">
+            <div className="bg-white border border-slate-200 rounded-xl px-5 py-4 group hover:border-blue-200 transition-colors">
               <div className="flex items-center justify-between mb-2">
-                <span className="text-xs font-semibold tracking-widest uppercase text-amber-400">Subject Line</span>
+                <span className="text-xs font-semibold tracking-widest uppercase text-blue-700">Subject Line</span>
                 <button
                   onClick={() => handleCopy(result.subject, "subject")}
-                  className="text-xs text-zinc-500 group-hover:text-amber-400 font-semibold transition-colors"
+                  className="text-xs text-slate-500 group-hover:text-blue-700 font-semibold transition-colors"
                 >
-                  {copied === "subject" ? "✓ Copied" : "Copy"}
+                  {copied === "subject" ? "Copied" : "Copy"}
                 </button>
               </div>
-              <p className="text-white text-sm font-medium">{result.subject}</p>
+              <p className="text-slate-900 text-sm font-medium">{result.subject}</p>
             </div>
 
             {/* Body */}
-            <div className="bg-zinc-900 border border-zinc-800 rounded-xl px-5 py-4 group hover:border-amber-400/40 transition-colors">
+            <div className="bg-white border border-slate-200 rounded-xl px-5 py-4 group hover:border-blue-200 transition-colors">
               <div className="flex items-center justify-between mb-2">
-                <span className="text-xs font-semibold tracking-widest uppercase text-amber-400">Email Body</span>
+                <span className="text-xs font-semibold tracking-widest uppercase text-blue-700">Email Body</span>
                 <button
                   onClick={() => handleCopy(result.body, "body")}
-                  className="text-xs text-zinc-500 group-hover:text-amber-400 font-semibold transition-colors"
+                  className="text-xs text-slate-500 group-hover:text-blue-700 font-semibold transition-colors"
                 >
-                  {copied === "body" ? "✓ Copied" : "Copy"}
+                  {copied === "body" ? "Copied" : "Copy"}
                 </button>
               </div>
-              <p className="text-white text-sm leading-relaxed whitespace-pre-wrap">{result.body}</p>
+              <p className="text-slate-900 text-sm leading-relaxed whitespace-pre-wrap">{result.body}</p>
             </div>
 
             {/* Upsell nudge */}
-            <div className="mt-4 bg-amber-400/10 border border-amber-400/30 rounded-2xl px-6 py-5 text-center">
-              <p className="text-amber-300 font-semibold mb-1">
+            <div className="mt-4 bg-blue-50 border border-blue-200 rounded-2xl px-6 py-5 text-center">
+              <p className="text-blue-700 font-semibold mb-1">
                 Got the job? Send a pro estimate.
               </p>
-              <p className="text-zinc-400 text-sm mb-4">
+              <p className="text-slate-600 text-sm mb-4">
                 Make a clean, branded estimate in 2 minutes. Your customer can approve it online. Free.
               </p>
               <a
                 href="/estimate-maker"
-                className="inline-block bg-amber-400 hover:bg-amber-300 text-zinc-900 font-bold px-6 py-3 rounded-xl text-sm transition-colors"
+                className="inline-block bg-blue-600 hover:bg-blue-700 text-white font-bold px-6 py-3 rounded-xl text-sm transition-colors"
               >
                 Make a Free Estimate &rarr;
               </a>
@@ -266,13 +263,13 @@ export default function EstimateEmailPage() {
 
       {/* SEO Content */}
       <section className="max-w-3xl mx-auto px-6 pb-20">
-        <div className="border-t border-zinc-800 pt-12">
-          <h2 className="text-2xl font-bold text-white mb-4">
+        <div className="border-t border-slate-200 pt-12">
+          <h2 className="text-2xl font-bold text-slate-900 mb-4">
             Why Following Up After an Estimate Wins More Jobs
           </h2>
-          <div className="prose prose-invert prose-zinc max-w-none text-zinc-400 text-sm leading-relaxed space-y-4">
+          <div className="prose prose-slate max-w-none text-slate-600 text-sm leading-relaxed space-y-4">
             <p>
-              Most contractors give an estimate and never follow up. That's a massive missed opportunity. Studies show that a simple, polite follow-up can increase close rates by 20–30% — because many customers are still deciding and just need a gentle nudge.
+              It’s easy to send an estimate and never hear back. Many customers are still deciding, comparing prices or simply busy. A short, polite follow-up puts you back at the top of their inbox and gives them an easy way to say yes.
             </p>
             <p>
               The best follow-up emails are short, personal, and value-focused. They remind the customer of your name and what the job involves, reaffirm your availability, and make it easy to say yes. Avoid being pushy — instead, position the follow-up as helpful customer service.

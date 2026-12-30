@@ -25,24 +25,21 @@ type Platform = "facebook" | "craigslist" | "kijiji";
 
 const PLATFORM_META: Record<
   Platform,
-  { label: string; icon: string; color: string; borderColor: string }
+  { label: string; color: string; borderColor: string }
 > = {
   facebook: {
     label: "Facebook Marketplace",
-    icon: "📘",
-    color: "text-blue-400",
+    color: "text-blue-700",
     borderColor: "border-blue-500/40",
   },
   craigslist: {
     label: "Craigslist",
-    icon: "📋",
-    color: "text-purple-400",
-    borderColor: "border-purple-500/40",
+    color: "text-slate-700",
+    borderColor: "border-slate-300",
   },
   kijiji: {
     label: "Kijiji",
-    icon: "🍁",
-    color: "text-green-400",
+    color: "text-green-700",
     borderColor: "border-green-500/40",
   },
 };
@@ -139,17 +136,14 @@ export default function CrossPlatformFormatterPage() {
   };
 
   return (
-    <main className="min-h-screen bg-zinc-950 text-white">
+    <main className="min-h-screen bg-white text-slate-900">
       {/* Hero */}
-      <section className="border-b border-zinc-800 bg-zinc-900">
-        <div className="max-w-3xl mx-auto px-6 py-16 text-center">
-          <span className="inline-block text-xs font-semibold tracking-widest uppercase text-amber-400 mb-4">
-            Free Tool
-          </span>
-          <h1 className="text-4xl sm:text-5xl font-extrabold tracking-tight text-white mb-4 leading-tight">
+      <section className="border-b border-slate-200 bg-white">
+        <div className="max-w-3xl mx-auto px-6 py-16 text-center">
+          <h1 className="text-4xl sm:text-5xl font-extrabold tracking-tight text-slate-900 mb-4 leading-tight">
             Cross-Platform Listing Formatter
           </h1>
-          <p className="text-zinc-400 text-lg max-w-xl mx-auto">
+          <p className="text-slate-600 text-lg max-w-xl mx-auto">
             Fill in your details once. Get perfectly formatted, ready-to-paste
             listings for Facebook Marketplace, Craigslist, and Kijiji —
             each one optimized for that platform.
@@ -159,17 +153,17 @@ export default function CrossPlatformFormatterPage() {
 
       {/* Tool */}
       <section className="max-w-3xl mx-auto px-6 py-12">
-        <div className="bg-zinc-900 border border-zinc-800 rounded-2xl p-8">
+        <div className="bg-white border border-slate-200 rounded-2xl p-8">
           <div className="grid sm:grid-cols-2 gap-5 mb-5">
             {/* Trade */}
             <div>
-              <label className="block text-sm font-semibold text-zinc-300 mb-2">
-                Trade / Service Type <span className="text-amber-400">*</span>
+              <label className="block text-sm font-semibold text-slate-700 mb-2">
+                Trade / Service Type <span className="text-blue-700">*</span>
               </label>
               <select
                 value={trade}
                 onChange={(e) => setTrade(e.target.value)}
-                className="w-full bg-zinc-800 border border-zinc-700 text-white rounded-lg px-4 py-3 text-sm focus:outline-none focus:ring-2 focus:ring-amber-400 focus:border-transparent"
+                className="w-full bg-slate-50 border border-slate-300 text-slate-900 rounded-lg px-4 py-3 text-sm focus:outline-none focus:ring-2 focus:ring-blue-500/30 focus:border-transparent"
               >
                 <option value="">Select your trade…</option>
                 {TRADES.map((t) => (
@@ -182,72 +176,72 @@ export default function CrossPlatformFormatterPage() {
 
             {/* Price */}
             <div>
-              <label className="block text-sm font-semibold text-zinc-300 mb-2">
-                Price <span className="text-amber-400">*</span>
+              <label className="block text-sm font-semibold text-slate-700 mb-2">
+                Price <span className="text-blue-700">*</span>
               </label>
               <input
                 type="text"
                 placeholder='e.g. "Free estimate", "$150 flat rate", "$75/hr"'
                 value={price}
                 onChange={(e) => setPrice(e.target.value)}
-                className="w-full bg-zinc-800 border border-zinc-700 text-white rounded-lg px-4 py-3 text-sm placeholder-zinc-500 focus:outline-none focus:ring-2 focus:ring-amber-400 focus:border-transparent"
+                className="w-full bg-slate-50 border border-slate-300 text-slate-900 rounded-lg px-4 py-3 text-sm placeholder-slate-400 focus:outline-none focus:ring-2 focus:ring-blue-500/30 focus:border-transparent"
               />
             </div>
           </div>
 
           {/* Service Description */}
           <div className="mb-5">
-            <label className="block text-sm font-semibold text-zinc-300 mb-2">
-              Service Description <span className="text-amber-400">*</span>
+            <label className="block text-sm font-semibold text-slate-700 mb-2">
+              Service Description <span className="text-blue-700">*</span>
             </label>
             <textarea
               rows={4}
               placeholder="What does the job cover? What's included? What makes you different?"
               value={serviceDescription}
               onChange={(e) => setServiceDescription(e.target.value)}
-              className="w-full bg-zinc-800 border border-zinc-700 text-white rounded-lg px-4 py-3 text-sm placeholder-zinc-500 focus:outline-none focus:ring-2 focus:ring-amber-400 focus:border-transparent resize-none"
+              className="w-full bg-slate-50 border border-slate-300 text-slate-900 rounded-lg px-4 py-3 text-sm placeholder-slate-400 focus:outline-none focus:ring-2 focus:ring-blue-500/30 focus:border-transparent resize-none"
             />
           </div>
 
           {/* Location */}
           <div className="mb-5">
-            <label className="block text-sm font-semibold text-zinc-300 mb-2">
-              Location / Service Area <span className="text-amber-400">*</span>
+            <label className="block text-sm font-semibold text-slate-700 mb-2">
+              Location / Service Area <span className="text-blue-700">*</span>
             </label>
             <input
               type="text"
               placeholder='e.g. "Nashville, TN and surrounding areas"'
               value={location}
               onChange={(e) => setLocation(e.target.value)}
-              className="w-full bg-zinc-800 border border-zinc-700 text-white rounded-lg px-4 py-3 text-sm placeholder-zinc-500 focus:outline-none focus:ring-2 focus:ring-amber-400 focus:border-transparent"
+              className="w-full bg-slate-50 border border-slate-300 text-slate-900 rounded-lg px-4 py-3 text-sm placeholder-slate-400 focus:outline-none focus:ring-2 focus:ring-blue-500/30 focus:border-transparent"
             />
           </div>
 
           {/* Special Offer */}
           <div className="mb-5">
-            <label className="block text-sm font-semibold text-zinc-300 mb-2">
+            <label className="block text-sm font-semibold text-slate-700 mb-2">
               Special Offer or Guarantee{" "}
-              <span className="text-zinc-500 font-normal">(optional)</span>
+              <span className="text-slate-500 font-normal">(optional)</span>
             </label>
             <input
               type="text"
               placeholder='e.g. "10% off first-time customers", "Satisfaction guaranteed"'
               value={specialOffer}
               onChange={(e) => setSpecialOffer(e.target.value)}
-              className="w-full bg-zinc-800 border border-zinc-700 text-white rounded-lg px-4 py-3 text-sm placeholder-zinc-500 focus:outline-none focus:ring-2 focus:ring-amber-400 focus:border-transparent"
+              className="w-full bg-slate-50 border border-slate-300 text-slate-900 rounded-lg px-4 py-3 text-sm placeholder-slate-400 focus:outline-none focus:ring-2 focus:ring-blue-500/30 focus:border-transparent"
             />
           </div>
 
           <div className="grid sm:grid-cols-2 gap-5 mb-7">
             {/* Contact Preference */}
             <div>
-              <label className="block text-sm font-semibold text-zinc-300 mb-2">
+              <label className="block text-sm font-semibold text-slate-700 mb-2">
                 Contact Preference
               </label>
               <select
                 value={contactPreference}
                 onChange={(e) => setContactPreference(e.target.value)}
-                className="w-full bg-zinc-800 border border-zinc-700 text-white rounded-lg px-4 py-3 text-sm focus:outline-none focus:ring-2 focus:ring-amber-400 focus:border-transparent"
+                className="w-full bg-slate-50 border border-slate-300 text-slate-900 rounded-lg px-4 py-3 text-sm focus:outline-none focus:ring-2 focus:ring-blue-500/30 focus:border-transparent"
               >
                 {CONTACT_PREFERENCES.map((p) => (
                   <option key={p} value={p}>
@@ -260,16 +254,16 @@ export default function CrossPlatformFormatterPage() {
             {/* Phone — conditional */}
             {showPhone && (
               <div>
-                <label className="block text-sm font-semibold text-zinc-300 mb-2">
+                <label className="block text-sm font-semibold text-slate-700 mb-2">
                   Phone Number{" "}
-                  <span className="text-zinc-500 font-normal">(optional)</span>
+                  <span className="text-slate-500 font-normal">(optional)</span>
                 </label>
                 <input
                   type="tel"
                   placeholder="e.g. (615) 555-0123"
                   value={phone}
                   onChange={(e) => setPhone(e.target.value)}
-                  className="w-full bg-zinc-800 border border-zinc-700 text-white rounded-lg px-4 py-3 text-sm placeholder-zinc-500 focus:outline-none focus:ring-2 focus:ring-amber-400 focus:border-transparent"
+                  className="w-full bg-slate-50 border border-slate-300 text-slate-900 rounded-lg px-4 py-3 text-sm placeholder-slate-400 focus:outline-none focus:ring-2 focus:ring-blue-500/30 focus:border-transparent"
                 />
               </div>
             )}
@@ -279,7 +273,7 @@ export default function CrossPlatformFormatterPage() {
           <button
             onClick={handleFormat}
             disabled={!canSubmit || loading}
-            className="w-full bg-amber-400 hover:bg-amber-300 disabled:bg-zinc-700 disabled:text-zinc-500 disabled:cursor-not-allowed text-zinc-900 font-bold text-base py-4 rounded-xl transition-colors duration-150"
+            className="w-full bg-blue-600 hover:bg-blue-700 disabled:bg-slate-200 disabled:text-slate-500 disabled:cursor-not-allowed text-white font-bold text-base py-4 rounded-xl transition-colors duration-150"
           >
             {loading ? (
               <span className="flex items-center justify-center gap-2">
@@ -310,14 +304,14 @@ export default function CrossPlatformFormatterPage() {
           </button>
 
           {error && (
-            <p className="mt-4 text-red-400 text-sm text-center">{error}</p>
+            <p className="mt-4 text-red-700 text-sm text-center">{error}</p>
           )}
         </div>
 
         {/* Results */}
         {listings && (
           <div className="mt-8">
-            <h2 className="text-xl font-bold text-white mb-5">
+            <h2 className="text-xl font-bold text-slate-900 mb-5">
               Your Formatted Listings
             </h2>
 
@@ -333,11 +327,10 @@ export default function CrossPlatformFormatterPage() {
                       onClick={() => setActiveTab(platform)}
                       className={`shrink-0 flex items-center gap-2 px-4 py-2.5 rounded-xl text-sm font-semibold transition-colors ${
                         isActive
-                          ? "bg-amber-400 text-zinc-900"
-                          : "bg-zinc-800 text-zinc-400 hover:text-white hover:bg-zinc-700"
+                          ? "bg-blue-600 text-white"
+                          : "bg-slate-50 text-slate-600 hover:text-blue-700 hover:bg-slate-200"
                       }`}
                     >
-                      <span>{meta.icon}</span>
                       {meta.label}
                     </button>
                   );
@@ -353,11 +346,10 @@ export default function CrossPlatformFormatterPage() {
                 return (
                   <div
                     key={platform}
-                    className={`bg-zinc-900 border ${meta.borderColor} rounded-2xl p-6`}
+                    className={`bg-white border ${meta.borderColor} rounded-2xl p-6`}
                   >
                     <div className="flex items-center justify-between mb-4">
                       <div className="flex items-center gap-2">
-                        <span className="text-xl">{meta.icon}</span>
                         <span
                           className={`font-bold text-base ${meta.color}`}
                         >
@@ -366,12 +358,12 @@ export default function CrossPlatformFormatterPage() {
                       </div>
                       <button
                         onClick={() => handleCopy(platform)}
-                        className="flex items-center gap-1.5 text-sm font-semibold text-zinc-400 hover:text-amber-400 transition-colors"
+                        className="flex items-center gap-1.5 text-sm font-semibold text-slate-600 hover:text-blue-700 transition-colors"
                       >
                         {copied === platform ? (
                           <>
                             <svg
-                              className="w-4 h-4 text-green-400"
+                              className="w-4 h-4 text-green-700"
                               fill="none"
                               viewBox="0 0 24 24"
                               stroke="currentColor"
@@ -383,7 +375,7 @@ export default function CrossPlatformFormatterPage() {
                                 d="M5 13l4 4L19 7"
                               />
                             </svg>
-                            <span className="text-green-400">Copied!</span>
+                            <span className="text-green-700">Copied!</span>
                           </>
                         ) : (
                           <>
@@ -409,7 +401,7 @@ export default function CrossPlatformFormatterPage() {
                         )}
                       </button>
                     </div>
-                    <pre className="text-zinc-300 text-sm leading-relaxed whitespace-pre-wrap font-sans">
+                    <pre className="text-slate-700 text-sm leading-relaxed whitespace-pre-wrap font-sans">
                       {listings[platform]}
                     </pre>
                   </div>
@@ -419,8 +411,8 @@ export default function CrossPlatformFormatterPage() {
 
             {/* Email capture — shown after first copy */}
             {showLeadCapture && (
-              <div className="mt-6 bg-zinc-900 border border-amber-400/40 rounded-2xl px-6 py-5">
-                <p className="text-white font-semibold mb-1">
+              <div className="mt-6 bg-white border border-blue-200 rounded-2xl px-6 py-5">
+                <p className="text-slate-900 font-semibold mb-1">
                   Want us to let you know when we add new free tools?
                 </p>
                 <div className="flex gap-2 mt-3">
@@ -429,19 +421,19 @@ export default function CrossPlatformFormatterPage() {
                     placeholder="your@email.com"
                     value={leadEmail}
                     onChange={(e) => setLeadEmail(e.target.value)}
-                    className="flex-1 bg-zinc-800 border border-zinc-700 text-white rounded-lg px-4 py-2.5 text-sm placeholder-zinc-500 focus:outline-none focus:ring-2 focus:ring-amber-400 focus:border-transparent"
+                    className="flex-1 bg-slate-50 border border-slate-300 text-slate-900 rounded-lg px-4 py-2.5 text-sm placeholder-slate-400 focus:outline-none focus:ring-2 focus:ring-blue-500/30 focus:border-transparent"
                   />
                   <button
                     onClick={handleLeadSubmit}
                     disabled={leadLoading || !leadEmail.includes("@")}
-                    className="bg-amber-400 hover:bg-amber-300 disabled:bg-zinc-700 disabled:text-zinc-500 text-zinc-900 font-bold px-4 py-2.5 rounded-lg text-sm transition-colors whitespace-nowrap"
+                    className="bg-blue-600 hover:bg-blue-700 disabled:bg-slate-200 disabled:text-slate-500 text-white font-bold px-4 py-2.5 rounded-lg text-sm transition-colors whitespace-nowrap"
                   >
                     {leadLoading ? "Sending…" : "Yes, keep me posted"}
                   </button>
                 </div>
                 <button
                   onClick={() => setShowLeadCapture(false)}
-                  className="mt-3 text-xs text-zinc-500 hover:text-zinc-400 transition-colors"
+                  className="mt-3 text-xs text-slate-500 hover:text-slate-700 transition-colors"
                 >
                   No thanks
                 </button>
@@ -450,24 +442,24 @@ export default function CrossPlatformFormatterPage() {
 
             {/* Submitted confirmation */}
             {leadSubmitted && (
-              <div className="mt-6 bg-zinc-900 border border-zinc-700 rounded-2xl px-6 py-4 text-center">
-                <p className="text-zinc-300 text-sm">
+              <div className="mt-6 bg-white border border-slate-300 rounded-2xl px-6 py-4 text-center">
+                <p className="text-slate-700 text-sm">
                   Got it — check your inbox soon.
                 </p>
               </div>
             )}
 
             {/* Upsell nudge */}
-            <div className="mt-6 bg-amber-400/10 border border-amber-400/30 rounded-2xl px-6 py-5 text-center">
-              <p className="text-amber-300 font-semibold mb-1">
+            <div className="mt-6 bg-blue-50 border border-blue-200 rounded-2xl px-6 py-5 text-center">
+              <p className="text-blue-700 font-semibold mb-1">
                 Got the job? Send a pro estimate.
               </p>
-              <p className="text-zinc-400 text-sm mb-4">
+              <p className="text-slate-600 text-sm mb-4">
                 Make a clean, branded estimate in 2 minutes. Your customer can approve it online. Free.
               </p>
               <a
                 href="/estimate-maker"
-                className="inline-block bg-amber-400 hover:bg-amber-300 text-zinc-900 font-bold px-6 py-3 rounded-xl text-sm transition-colors"
+                className="inline-block bg-blue-600 hover:bg-blue-700 text-white font-bold px-6 py-3 rounded-xl text-sm transition-colors"
               >
                 Make a Free Estimate &rarr;
               </a>
@@ -478,11 +470,11 @@ export default function CrossPlatformFormatterPage() {
 
       {/* SEO Content */}
       <section className="max-w-3xl mx-auto px-6 pb-20">
-        <div className="border-t border-zinc-800 pt-12">
-          <h2 className="text-2xl font-bold text-white mb-4">
+        <div className="border-t border-slate-200 pt-12">
+          <h2 className="text-2xl font-bold text-slate-900 mb-4">
             Why Platform Formatting Matters
           </h2>
-          <div className="prose prose-invert prose-zinc max-w-none text-zinc-400 text-sm leading-relaxed space-y-4">
+          <div className="prose prose-slate max-w-none text-slate-600 text-sm leading-relaxed space-y-4">
             <p>
               Facebook Marketplace, Craigslist, and Kijiji each have their own
               audience, layout, and algorithm quirks. A listing that performs

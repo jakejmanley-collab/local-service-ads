@@ -1,7 +1,10 @@
 'use client';
 
-import { useEffect, useRef, useState } from 'react';
+import { useEffect, useState } from 'react';
+import { ListPlus, Plus, X } from 'lucide-react';
 import DocPreview from './DocPreview';
+import SentList, { SentEntry } from './SentList';
+import InstallApp from '@/components/InstallApp';
 import {
   BusinessInfo,
   DOC_LABEL,
@@ -13,20 +16,11 @@ import {
   emptyBusiness,
   money,
   toInvoice,
+  toQuote,
   toReceipt,
+  today,
   totals,
 } from '@/lib/docs';
-
-interface SentEntry {
-  id: string;
-  key: string;
-  kind: DocKind;
-  number: string;
-  customer: string;
-  total: number;
-  createdAt: string;
-  status?: string;
-}
 
 const BUSINESS_KEY = 'aretifi.business';
 const SENT_KEY = 'aretifi.sent';
@@ -46,6 +40,11 @@ function readJSON<T>(key: string, fallback: T): T {
   }
 }
 
+function addDays(iso: string, days: number) {
+  const t = Date.parse(`${iso}T00:00:00Z`);
+  return Number.isFinite(t) ? new Date(t + days * 86400000).toISOString().slice(0, 10) : '';
+}
+
 function bumpNumber(n: string) {
   const m = n.match(/^(.*?)(\d+)$/);
   if (!m) return n;
@@ -57,17 +56,19 @@ export default function DocMaker({
   presetItems,
   presetJobTitle,
   presetTrade,
+  presetExclusions,
 }: {
   kind: DocKind;
   presetItems?: LineItem[];
   presetJobTitle?: string;
   presetTrade?: string;
+  presetExclusions?: string;
 }) {
   const [doc, setDoc] = useState<DocData>(() => {
     // Dates are filled in after load: this page is built ahead of time, so a
     // build-day date would not match the visitor's and React would redraw the page.
     const d = { ...blankDoc(kind, emptyBusiness, presetItems), date: '', dueDate: '' };
-    return presetJobTitle ? { ...d, jobTitle: presetJobTitle } : d;
+    return { ...d, ...(presetJobTitle && { jobTitle: presetJobTitle }), ...(presetExclusions && { exclusions: presetExclusions }) };
   });
   const [loaded, setLoaded] = useState(false);
   const [tab, setTab] = useState<'edit' | 'preview'>('edit');
@@ -113,6 +114,8 @@ export default function DocMaker({
 
   const t = totals(doc);
   const isEstimate = doc.kind === 'estimate';
+  const isQuote = doc.kind === 'quote';
+  const isOffer = isEstimate || isQuote; // sent before the work, for the customer to say yes to
   const isReceipt = doc.kind === 'receipt';
   const kindLabel = DOC_LABEL[doc.kind];
   const kindWord = kindLabel.toLowerCase();
@@ -155,7 +158,10 @@ export default function DocMaker({
         ...d,
         jobTitle: json.jobTitle || d.jobTitle,
         items: json.items,
-        notes: json.notes ? `${json.notes}\n\n${d.notes}`.trim() : d.notes,
+        // The AI's note says what isn't covered. Quotes have their own box for that.
+        ...(d.kind === 'quote'
+          ? { exclusions: json.notes || d.exclusions }
+          : { notes: json.notes ? `${json.notes}\n\n${d.notes}`.trim() : d.notes }),
       }));
       setTab('preview');
     } catch (e: any) {
@@ -193,13 +199,16 @@ export default function DocMaker({
         kind: doc.kind,
         number: doc.number,
         customer: doc.customer.name,
-        total: t.total,
+        total: doc.kind === 'invoice' ? t.balance : t.total,
         createdAt: new Date().toISOString(),
         status: 'sent',
+        dueDate: doc.dueDate,
+        phone: doc.customer.phone,
+        email: doc.customer.email,
+        business: doc.business.name,
+        businessPhone: doc.business.phone,
       };
-      const next = [entry, ...sent].slice(0, 50);
-      setSent(next);
-      localStorage.setItem(SENT_KEY, JSON.stringify(next));
+      saveSent([entry, ...sent].slice(0, 50));
     } catch (e: any) {
       setShareError(e.message || 'Could not create the link');
     } finally {
@@ -207,21 +216,13 @@ export default function DocMaker({
     }
   }
 
-  async function refreshStatuses() {
-    const next = await Promise.all(
-      sent.map(async (s) => {
-        try {
-          const r = await fetch(`/api/docs?id=${encodeURIComponent(s.id)}&key=${encodeURIComponent(s.key)}`, { cache: 'no-store' });
-          if (!r.ok) return s;
-          const j = await r.json();
-          return { ...s, status: j.status };
-        } catch {
-          return s;
-        }
-      })
-    );
+  function saveSent(next: SentEntry[]) {
     setSent(next);
-    localStorage.setItem(SENT_KEY, JSON.stringify(next));
+    try {
+      localStorage.setItem(SENT_KEY, JSON.stringify(next));
+    } catch {
+      /* storage full: the list still works until the page closes */
+    }
   }
 
   function newDoc(k: DocKind) {
@@ -229,24 +230,24 @@ export default function DocMaker({
     setShareUrl('');
   }
 
-  const shareText = `${doc.business.name || 'Your contractor'} sent you ${isReceipt ? 'a' : 'an'} ${kindWord} for ${money(t.total)}: ${shareUrl}`;
+  const shareText = `${doc.business.name || 'Your contractor'} sent you ${isReceipt || isQuote ? 'a' : 'an'} ${kindWord} for ${money(t.total)}: ${shareUrl}`;
 
-  const input = 'w-full min-w-0 border border-slate-300 rounded-lg px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-blue-500';
-  const label = 'block text-xs font-bold uppercase tracking-wider text-slate-500 mb-1';
-  const card = 'bg-white border border-slate-200 rounded-2xl p-5 shadow-sm';
+  const input = 'field';
+  const label = 'field-label';
+  const card = 'panel';
 
   return (
     <div className="max-w-7xl mx-auto px-4 sm:px-6">
       {/* Mobile: keep the way to preview/send in reach while editing */}
       {tab === 'edit' && (
         <div className="lg:hidden no-print fixed bottom-0 inset-x-0 z-40 bg-white/95 backdrop-blur border-t border-slate-200 p-3 flex items-center gap-3">
-          <span className="font-black text-lg">{money(t.total)}</span>
+          <span className="font-bold text-lg">{money(t.total)}</span>
           <button
             onClick={() => {
               setTab('preview');
               window.scrollTo({ top: 0, behavior: 'smooth' });
             }}
-            className="flex-1 bg-blue-600 text-white font-extrabold py-3 rounded-xl"
+            className="btn btn-primary flex-1"
           >
             Preview &amp; send →
           </button>
@@ -254,12 +255,12 @@ export default function DocMaker({
       )}
 
       {/* Mobile tabs */}
-      <div className="lg:hidden flex bg-slate-200 rounded-xl p-1 mb-4 no-print">
+      <div className="lg:hidden flex bg-slate-100 rounded-lg p-1 mb-4 no-print">
         {(['edit', 'preview'] as const).map((k) => (
           <button
             key={k}
             onClick={() => setTab(k)}
-            className={`flex-1 py-2 rounded-lg text-sm font-bold ${tab === k ? 'bg-white shadow text-slate-900' : 'text-slate-600'}`}
+            className={`flex-1 min-h-[40px] rounded-md text-[15px] font-bold ${tab === k ? 'bg-white shadow-sm text-slate-900' : 'text-slate-600'}`}
           >
             {k === 'edit' ? 'Edit' : 'Preview'}
           </button>
@@ -271,37 +272,39 @@ export default function DocMaker({
         <div className={`min-w-0 space-y-5 no-print ${tab === 'preview' ? 'hidden lg:block' : ''}`}>
           {/* AI fill. Not on receipts: those must show what was really charged, not suggested prices. */}
           {!isReceipt && (
-          <div className="bg-gradient-to-br from-blue-600 to-indigo-700 text-white rounded-2xl p-5 shadow-lg">
-            <p className="font-extrabold text-lg">⚡ Describe the job, get the line items</p>
-            <p className="text-blue-100 text-sm mb-4">AI drafts an itemized {kindWord} with suggested prices. You can change anything.</p>
+          <div className="bg-blue-50 rounded-xl p-5">
+            <p className="font-bold text-lg">Describe the job, get the line items</p>
+            <p className="text-slate-600 text-[15px] mb-4">AI drafts an itemized {kindWord} with suggested prices. You can change anything.</p>
             <div className="grid sm:grid-cols-3 gap-3 mb-3">
-              <select value={aiTrade} onChange={(e) => setAiTrade(e.target.value)} className="sm:col-span-2 min-w-0 rounded-lg px-3 py-2 text-sm text-slate-900">
+              <select value={aiTrade} onChange={(e) => setAiTrade(e.target.value)} aria-label="Your trade" className="field sm:col-span-2">
                 <option value="">Your trade…</option>
                 {TRADES.map((tr) => (
                   <option key={tr}>{tr}</option>
                 ))}
               </select>
-              <input value={aiZip} onChange={(e) => setAiZip(e.target.value.replace(/\D/g, '').slice(0, 5))} placeholder="Zip (optional)" className="min-w-0 rounded-lg px-3 py-2 text-sm text-slate-900" />
+              <input value={aiZip} onChange={(e) => setAiZip(e.target.value.replace(/\D/g, '').slice(0, 5))} placeholder="Zip (optional)" aria-label="Zip code (optional)" className="field" />
             </div>
             <textarea
               value={aiJob}
               onChange={(e) => setAiJob(e.target.value)}
               rows={3}
               placeholder="e.g. Replace a leaking 40 gallon gas water heater in a garage, haul away the old one, new shutoff valve"
-              className="w-full rounded-lg px-3 py-2 text-sm text-slate-900 mb-3"
+              aria-label="Describe the job"
+              className="field mb-3"
             />
-            {aiError && <p className="text-amber-200 text-sm mb-2">{aiError}</p>}
-            <button onClick={aiFill} disabled={aiLoading} className="w-full bg-white text-blue-700 font-extrabold py-3 rounded-xl hover:bg-blue-50 disabled:opacity-60">
+            {aiError && <p role="alert" className="text-red-700 text-[15px] mb-3">{aiError}</p>}
+            <button onClick={aiFill} disabled={aiLoading} className="btn btn-primary w-full">
+              <ListPlus className="w-5 h-5" aria-hidden />
               {aiLoading ? 'Writing your line items…' : 'Fill in my line items'}
             </button>
-            <p className="text-blue-200 text-xs mt-2">Suggested prices are a starting point. Always check them against your own costs.</p>
+            <p className="text-slate-600 text-sm mt-2.5">{isQuote ? 'A quote is a price you stick to, so check every line against your own costs before you send it.' : 'Suggested prices are a starting point. Always check them against your own costs.'}</p>
           </div>
           )}
 
           {/* Payment received */}
           {isReceipt && (
-            <div className="bg-green-50 border border-green-200 rounded-2xl p-5 shadow-sm">
-              <p className="font-extrabold mb-3">Payment received</p>
+            <div className="bg-green-50 rounded-xl p-5">
+              <p className="font-bold text-lg mb-3">Payment received</p>
               <div className="grid sm:grid-cols-2 gap-3">
                 <div>
                   <label className={label} htmlFor="paid-by">Paid by</label>
@@ -328,12 +331,12 @@ export default function DocMaker({
                     onChange={(e) => set('deposit', Number(e.target.value))}
                     placeholder={t.total.toFixed(2)}
                   />
-                  <p className="text-xs text-slate-500 mt-1">Leave blank if paid in full.</p>
+                  <p className="text-sm text-slate-500 mt-1">Leave blank if paid in full.</p>
                 </div>
                 <div>
                   <label className={label} htmlFor="paid-ref">Check # or reference (optional)</label>
                   <input id="paid-ref" className={input} value={doc.paymentRef || ''} onChange={(e) => set('paymentRef', e.target.value)} placeholder="1042" />
-                  <p className="text-xs text-slate-500 mt-1">Never type a full card number here.</p>
+                  <p className="text-sm text-slate-500 mt-1">Never type a full card number here.</p>
                 </div>
               </div>
             </div>
@@ -341,7 +344,7 @@ export default function DocMaker({
 
           {/* Business */}
           <div className={card}>
-            <p className="font-extrabold mb-3">Your business <span className="text-slate-400 font-normal text-xs">(saved on this device)</span></p>
+            <p className="font-bold text-lg mb-4">Your business <span className="text-slate-500 font-normal text-sm">(saved on this device)</span></p>
             <div className="grid sm:grid-cols-2 gap-3">
               <div className="sm:col-span-2">
                 <label className={label}>Business name</label>
@@ -366,9 +369,9 @@ export default function DocMaker({
               <div>
                 <label className={label}>Logo (optional)</label>
                 <div className="flex items-center gap-2">
-                  <input type="file" accept="image/*" onChange={(e) => onLogo(e.target.files?.[0])} className="text-xs w-full" />
+                  <input type="file" accept="image/*" onChange={(e) => onLogo(e.target.files?.[0])} aria-label="Upload your logo" className="w-full min-w-0 text-sm text-slate-500 file:mr-3 file:rounded-lg file:border file:border-solid file:border-slate-300 file:bg-white file:px-3 file:py-2 file:text-[15px] file:font-medium file:text-slate-800 hover:file:border-blue-500" />
                   {doc.business.logo && (
-                    <button onClick={() => setBiz('logo', '')} className="text-xs text-red-600 font-bold">
+                    <button onClick={() => setBiz('logo', '')} className="text-sm text-red-700 font-medium">
                       Remove
                     </button>
                   )}
@@ -379,7 +382,7 @@ export default function DocMaker({
 
           {/* Customer + details */}
           <div className={card}>
-            <p className="font-extrabold mb-3">Customer &amp; details</p>
+            <p className="font-bold text-lg mb-4">Customer &amp; details</p>
             <div className="grid sm:grid-cols-2 gap-3">
               <div>
                 <label className={label}>Customer name</label>
@@ -412,8 +415,17 @@ export default function DocMaker({
                     <input className={input} type="date" value={doc.date} onChange={(e) => set('date', e.target.value)} />
                   </div>
                   <div>
-                    <label className={label}>{isEstimate ? 'Valid until' : 'Due date'}</label>
+                    <label className={label}>{isOffer ? 'Valid until' : 'Due date'}</label>
                     <input className={input} type="date" value={doc.dueDate} onChange={(e) => set('dueDate', e.target.value)} />
+                    {!isOffer && (
+                      <div className="flex flex-wrap gap-x-3 mt-1.5 text-sm">
+                        {([[0, 'Due now'], [7, '7 days'], [14, '14 days'], [30, '30 days']] as const).map(([d, l]) => (
+                          <button key={d} type="button" onClick={() => set('dueDate', addDays(doc.date || today(), d))} className={`py-1 ${doc.dueDate && doc.dueDate === addDays(doc.date, d) ? 'font-bold text-slate-900' : 'btn-text'}`}>
+                            {l}
+                          </button>
+                        ))}
+                      </div>
+                    )}
                   </div>
                 </>
               )}
@@ -422,10 +434,10 @@ export default function DocMaker({
 
           {/* Items */}
           <div className={card}>
-            <p className="font-extrabold mb-3">Line items</p>
+            <p className="font-bold text-lg mb-4">Line items</p>
             <div className="space-y-3">
               {doc.items.map((it, i) => (
-                <div key={i} className="border border-slate-200 rounded-xl p-3 bg-slate-50">
+                <div key={i} className="rounded-lg p-3 bg-slate-50">
                   <textarea
                     className={`${input} mb-2`}
                     rows={2}
@@ -442,13 +454,13 @@ export default function DocMaker({
                       <label className={label}>Rate ($)</label>
                       <input className={input} type="number" min="0" step="any" value={it.unitPrice} onChange={(e) => setItem(i, { unitPrice: Number(e.target.value) })} />
                     </div>
-                    <div className="flex-1 text-right font-bold pb-2">{money((Number(it.qty) || 0) * (Number(it.unitPrice) || 0))}</div>
+                    <div className="flex-1 text-right font-bold pb-3">{money((Number(it.qty) || 0) * (Number(it.unitPrice) || 0))}</div>
                     <button
                       onClick={() => setDoc((d) => ({ ...d, items: d.items.length > 1 ? d.items.filter((_, idx) => idx !== i) : d.items }))}
-                      className="text-slate-400 hover:text-red-600 pb-2 px-1"
+                      className="w-10 h-11 inline-flex items-center justify-center rounded-lg text-slate-400 hover:text-red-700 hover:bg-slate-200/60"
                       aria-label="Remove line"
                     >
-                      ✕
+                      <X className="w-[18px] h-[18px]" aria-hidden />
                     </button>
                   </div>
                 </div>
@@ -456,9 +468,9 @@ export default function DocMaker({
             </div>
             <button
               onClick={() => setDoc((d) => ({ ...d, items: [...d.items, { description: '', qty: 1, unitPrice: 0 }] }))}
-              className="mt-3 w-full border-2 border-dashed border-slate-300 rounded-xl py-2 text-sm font-bold text-slate-600 hover:border-blue-500 hover:text-blue-600"
+              className="btn btn-secondary w-full mt-3"
             >
-              + Add line item
+              <Plus className="w-[18px] h-[18px]" aria-hidden /> Add line item
             </button>
 
             <div className="grid grid-cols-3 gap-3 mt-4 [&>*]:min-w-0">
@@ -472,7 +484,7 @@ export default function DocMaker({
               </div>
               {!isReceipt && (
                 <div>
-                  <label className={label}>{isEstimate ? 'Deposit ($)' : 'Already paid ($)'}</label>
+                  <label className={label}>{isOffer ? 'Deposit ($)' : 'Already paid ($)'}</label>
                   <input className={input} type="number" min="0" step="any" value={doc.deposit} onChange={(e) => set('deposit', Number(e.target.value))} />
                 </div>
               )}
@@ -481,6 +493,20 @@ export default function DocMaker({
 
           {/* Notes + payment */}
           <div className={card}>
+            {isQuote && (
+              <div className="mb-4">
+                <label className={label} htmlFor="exclusions">Not included &amp; assumptions</label>
+                <textarea
+                  id="exclusions"
+                  className={input}
+                  rows={3}
+                  value={doc.exclusions || ''}
+                  onChange={(e) => set('exclusions', e.target.value)}
+                  placeholder="e.g. Drywall repair is not included. Assumes the shutoff valve works."
+                />
+                <p className="text-sm text-slate-500 mt-1">Your price is fixed, so say what it doesn’t cover.</p>
+              </div>
+            )}
             <label className={label}>Notes for your customer</label>
             <textarea className={`${input} ${isReceipt ? '' : 'mb-3'}`} rows={3} value={doc.notes} onChange={(e) => set('notes', e.target.value)} />
             {!isReceipt && (
@@ -492,7 +518,7 @@ export default function DocMaker({
               onChange={(e) => set('paymentLink', e.target.value.trim())}
               placeholder="https://… your Stripe, Square, PayPal or Venmo link"
             />
-            <p className="text-xs text-slate-500 mt-1">Shows a “Pay now” button on the online {kindWord}. Payments go straight to you.</p>
+            <p className="text-sm text-slate-500 mt-1">Shows a “{isOffer ? 'Pay deposit' : 'Pay now'}” button on the online {kindWord}. Payments go straight to you.</p>
               </>
             )}
           </div>
@@ -501,19 +527,19 @@ export default function DocMaker({
         {/* ── PREVIEW + ACTIONS ── */}
         {/* print:block: paper is narrower than the lg breakpoint, so without it desktop PDFs come out blank */}
         <div className={`min-w-0 space-y-4 ${tab === 'edit' ? 'hidden lg:block print:block' : ''}`}>
-          <div className="no-print bg-white border border-slate-200 rounded-2xl p-5 shadow-sm space-y-3">
+          <div className="no-print panel space-y-3">
             <div className="flex justify-between items-baseline">
-              <span className="font-bold text-slate-600">Total</span>
-              <span className="text-2xl font-black">{money(t.total)}</span>
+              <span className="text-slate-600">{isQuote ? 'Fixed price' : 'Total'}</span>
+              <span className="font-display text-3xl font-bold">{money(t.total)}</span>
             </div>
-            <button onClick={share} disabled={sharing} className="w-full bg-blue-600 hover:bg-blue-700 text-white font-extrabold py-3 rounded-xl disabled:opacity-60">
-              {sharing ? 'Creating link…' : isEstimate ? 'Send online — customer can approve' : isReceipt ? 'Send receipt online' : 'Send online — customer can pay'}
+            <button onClick={share} disabled={sharing} className="btn btn-primary btn-lg w-full">
+              {sharing ? 'Creating link…' : isEstimate ? 'Send a link they can approve' : isQuote ? 'Send a link they can accept' : isReceipt ? 'Send a receipt link' : doc.paymentLink ? 'Send a link they can pay' : 'Send an invoice link'}
             </button>
-            {shareError && <p className="text-red-600 text-sm">{shareError}</p>}
+            {shareError && <p role="alert" className="text-red-700 text-[15px]">{shareError}</p>}
             {shareUrl && (
-              <div className="bg-green-50 border border-green-200 rounded-xl p-3 space-y-2">
-                <p className="text-sm font-bold text-green-800">Your link is ready. Send it to {doc.customer.name || 'your customer'}:</p>
-                <input readOnly value={shareUrl} className={`${input} bg-white`} onFocus={(e) => e.target.select()} />
+              <div className="bg-green-50 rounded-lg p-4 space-y-3">
+                <p className="text-[15px] font-bold text-green-900">Your link is ready. Send it to {doc.customer.name || 'your customer'}:</p>
+                <input readOnly value={shareUrl} aria-label="Link to send" className={input} onFocus={(e) => e.target.select()} />
                 <div className="grid grid-cols-3 gap-2">
                   <button
                     onClick={() => {
@@ -521,16 +547,16 @@ export default function DocMaker({
                       setCopied(true);
                       setTimeout(() => setCopied(false), 1500);
                     }}
-                    className="bg-slate-900 text-white text-sm font-bold py-2 rounded-lg"
+                    className="btn btn-secondary px-2"
                   >
                     {copied ? 'Copied!' : 'Copy link'}
                   </button>
-                  <a href={`sms:${doc.customer.phone}?&body=${encodeURIComponent(shareText)}`} className="bg-slate-900 text-white text-sm font-bold py-2 rounded-lg text-center">
+                  <a href={`sms:${doc.customer.phone}?&body=${encodeURIComponent(shareText)}`} className="btn btn-secondary px-2">
                     Text it
                   </a>
                   <a
                     href={`mailto:${doc.customer.email}?subject=${encodeURIComponent(`${kindLabel} #${doc.number} from ${doc.business.name}`)}&body=${encodeURIComponent(shareText)}`}
-                    className="bg-slate-900 text-white text-sm font-bold py-2 rounded-lg text-center"
+                    className="btn btn-secondary px-2"
                   >
                     Email it
                   </a>
@@ -538,15 +564,15 @@ export default function DocMaker({
               </div>
             )}
             <div className="grid grid-cols-2 gap-2">
-              <button onClick={() => window.print()} className="border-2 border-slate-900 font-bold py-2.5 rounded-xl hover:bg-slate-100">
+              <button onClick={() => window.print()} className="btn btn-secondary px-2">
                 Download PDF
               </button>
-              {isEstimate ? (
-                <button onClick={() => { setDoc((d) => toInvoice(d)); setShareUrl(''); }} className="border-2 border-slate-900 font-bold py-2.5 rounded-xl hover:bg-slate-100">
+              {isOffer ? (
+                <button onClick={() => { setDoc((d) => toInvoice(d)); setShareUrl(''); }} className="btn btn-secondary px-2">
                   Turn into invoice
                 </button>
               ) : isReceipt ? (
-                <button onClick={() => newDoc('receipt')} className="border-2 border-slate-900 font-bold py-2.5 rounded-xl hover:bg-slate-100">
+                <button onClick={() => newDoc('receipt')} className="btn btn-secondary px-2">
                   New receipt
                 </button>
               ) : (
@@ -557,51 +583,31 @@ export default function DocMaker({
                     setTab('edit'); // so they can say how it was paid
                     window.scrollTo({ top: 0, behavior: 'smooth' });
                   }}
-                  className="border-2 border-slate-900 font-bold py-2.5 rounded-xl hover:bg-slate-100"
+                  className="btn btn-secondary px-2"
                 >
                   Paid? Make receipt
                 </button>
               )}
             </div>
-            {doc.kind === 'invoice' && (
-              <button onClick={() => newDoc('invoice')} className="w-full text-sm font-bold text-blue-600 hover:underline">
-                Start a new invoice
+            {isEstimate && (
+              <button onClick={() => { setDoc((d) => toQuote(d)); setShareUrl(''); }} className="btn-text w-full py-1 text-[15px]">
+                Price is final? Make it a quote
               </button>
             )}
-            <p className="text-xs text-slate-500">“Download PDF” opens your print window. Choose “Save as PDF” as the printer.</p>
+            {(isQuote || doc.kind === 'invoice') && (
+              <button onClick={() => newDoc(doc.kind)} className="btn-text w-full py-1 text-[15px]">
+                Start a new {kindWord}
+              </button>
+            )}
+            <p className="text-sm text-slate-500">“Download PDF” opens your print window. Choose “Save as PDF” as the printer.</p>
           </div>
 
           <div className="print-area">
             <DocPreview doc={doc} />
           </div>
 
-          {sent.length > 0 && (
-            <div className="no-print bg-white border border-slate-200 rounded-2xl p-5 shadow-sm">
-              <div className="flex justify-between items-center mb-3">
-                <p className="font-extrabold">Sent from this device</p>
-                <button onClick={refreshStatuses} className="text-sm font-bold text-blue-600">Check status</button>
-              </div>
-              <ul className="divide-y divide-slate-100 text-sm">
-                {sent.slice(0, 10).map((s) => (
-                  <li key={s.id} className="py-2 flex justify-between gap-2">
-                    <a href={`/d/${s.id}`} target="_blank" className="font-semibold hover:text-blue-600 truncate">
-                      {DOC_LABEL[s.kind]} #{s.number} · {s.customer}
-                    </a>
-                    <span className="flex gap-2 shrink-0">
-                      <span>{money(s.total)}</span>
-                      <span
-                        className={`px-2 rounded-full text-xs font-bold ${
-                          s.status === 'approved' ? 'bg-green-100 text-green-800' : s.status === 'viewed' ? 'bg-amber-100 text-amber-800' : 'bg-slate-100 text-slate-600'
-                        }`}
-                      >
-                        {s.status || 'sent'}
-                      </span>
-                    </span>
-                  </li>
-                ))}
-              </ul>
-            </div>
-          )}
+          {sent.length > 0 && <SentList sent={sent} onChange={saveSent} />}
+          <InstallApp />
         </div>
       </div>
     </div>

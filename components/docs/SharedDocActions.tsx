@@ -1,7 +1,8 @@
 'use client';
 
 import { useEffect, useState } from 'react';
-import type { DocKind } from '@/lib/docs';
+import { CheckCircle2 } from 'lucide-react';
+import { DocKind, fmtDate } from '@/lib/docs';
 
 export default function SharedDocActions({
   id,
@@ -12,6 +13,7 @@ export default function SharedDocActions({
   paymentLink,
   businessName,
   businessPhone,
+  expiredOn,
 }: {
   id: string;
   kind: DocKind;
@@ -21,6 +23,7 @@ export default function SharedDocActions({
   paymentLink: string;
   businessName: string;
   businessPhone: string;
+  expiredOn?: string; // set when a quote is past its last day
 }) {
   const [name, setName] = useState('');
   const [state, setState] = useState<{ approved: boolean; by?: string; at?: string }>({
@@ -30,6 +33,9 @@ export default function SharedDocActions({
   });
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState('');
+  const isQuote = kind === 'quote';
+  const isOffer = isQuote || kind === 'estimate';
+  const expired = !!expiredOn && !state.approved;
 
   // Count the first view, unless this is the contractor's own device.
   useEffect(() => {
@@ -63,43 +69,49 @@ export default function SharedDocActions({
   }
 
   return (
-    <div className="no-print bg-white border border-slate-200 rounded-2xl p-5 shadow-sm space-y-3">
-      {kind === 'estimate' &&
+    <div className="no-print panel space-y-3">
+      {isOffer &&
         (state.approved ? (
-          <div className="bg-green-50 border border-green-200 rounded-xl p-4 text-green-900">
-            <p className="font-extrabold">✅ Approved{state.by ? ` by ${state.by}` : ''}</p>
+          <div className="bg-green-50 rounded-lg p-4 text-green-900">
+            <p className="font-bold text-lg flex items-center gap-2"><CheckCircle2 className="w-6 h-6 text-green-600" aria-hidden /> {isQuote ? 'Accepted' : 'Approved'}{state.by ? ` by ${state.by}` : ''}</p>
             {state.at && <p className="text-sm">on {new Date(state.at).toLocaleString()}</p>}
-            <p className="text-sm mt-1">{businessName} can now see your approval.</p>
+            <p className="text-sm mt-1">{businessName} can now see your {isQuote ? 'acceptance' : 'approval'}.</p>
+          </div>
+        ) : expired ? (
+          <div className="bg-amber-50 rounded-lg p-4 text-amber-900">
+            <p className="font-bold text-lg">This quote has expired</p>
+            <p className="text-sm mt-1">The price was good until {fmtDate(expiredOn!)}. Contact {businessName} for an up-to-date quote.</p>
           </div>
         ) : (
           <div className="space-y-2">
-            <p className="font-extrabold text-lg">Ready to go ahead?</p>
+            <p className="font-bold text-xl">Ready to go ahead?</p>
             <input
               value={name}
               onChange={(e) => setName(e.target.value)}
               placeholder="Type your full name"
-              className="w-full border border-slate-300 rounded-lg px-3 py-2 text-sm"
+              aria-label="Your full name"
+              className="field"
             />
-            <button onClick={approve} disabled={busy} className="w-full bg-green-600 hover:bg-green-700 text-white font-extrabold py-3 rounded-xl disabled:opacity-60">
-              {busy ? 'Approving…' : 'Approve this estimate'}
+            <button onClick={approve} disabled={busy} className="btn btn-lg w-full bg-green-700 hover:bg-green-800 text-white">
+              {isQuote ? (busy ? 'Accepting…' : 'Accept this quote') : busy ? 'Approving…' : 'Approve this estimate'}
             </button>
             {error && <p className="text-red-600 text-sm">{error}</p>}
-            <p className="text-xs text-slate-500">Approving lets {businessName} know you’d like to go ahead with the work as described.</p>
+            <p className="text-sm text-slate-500">{isQuote ? 'Accepting' : 'Approving'} lets {businessName} know you’d like to go ahead with the work as described{isQuote ? ' at this price' : ''}.</p>
           </div>
         ))}
 
-      {paymentLink && kind !== 'receipt' && (
-        <a href={paymentLink} target="_blank" rel="noopener noreferrer nofollow" className="block text-center w-full bg-blue-600 hover:bg-blue-700 text-white font-extrabold py-3 rounded-xl">
-          {kind === 'estimate' ? 'Pay deposit' : 'Pay now'}
+      {paymentLink && kind !== 'receipt' && !expired && (
+        <a href={paymentLink} target="_blank" rel="noopener noreferrer nofollow" className="btn btn-primary btn-lg w-full">
+          {isOffer ? 'Pay deposit' : 'Pay now'}
         </a>
       )}
 
       <div className="grid grid-cols-2 gap-2">
-        <button onClick={() => window.print()} className="border-2 border-slate-900 font-bold py-2.5 rounded-xl hover:bg-slate-100">
+        <button onClick={() => window.print()} className="btn btn-secondary">
           Download PDF
         </button>
         {businessPhone ? (
-          <a href={`tel:${businessPhone.replace(/[^\d+]/g, '')}`} className="border-2 border-slate-900 font-bold py-2.5 rounded-xl hover:bg-slate-100 text-center">
+          <a href={`tel:${businessPhone.replace(/[^\d+]/g, '')}`} className="btn btn-secondary">
             Call now
           </a>
         ) : (

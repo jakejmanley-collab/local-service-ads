@@ -1,4 +1,5 @@
 import type { Metadata } from 'next';
+import MakerHero from '@/components/MakerHero';
 import DocMaker from '@/components/docs/DocMaker';
 import { AppSchema, CASH_STAT, FaqSection, HowItWorks, RelatedLinks, StatCallout } from '@/components/docs/SeoSections';
 
@@ -37,21 +38,17 @@ const faqs = [
 
 export default function ReceiptMakerPage() {
   return (
-    <div className="bg-slate-50">
+    <div>
       <AppSchema name="Aretifi Receipt Maker" description="Free online receipt maker for contractors and service businesses." url="https://www.aretifi.com/receipt-maker" />
-      <section className="max-w-4xl mx-auto px-6 pt-12 pb-8 text-center no-print">
-        <p className="inline-block bg-blue-100 text-blue-700 font-bold px-4 py-1.5 rounded-full text-sm mb-4">Free · No signup · Works on your phone</p>
-        <h1 className="text-4xl sm:text-5xl font-extrabold tracking-tight mb-4">Free Receipt Maker</h1>
-        <p className="text-lg text-slate-600 max-w-2xl mx-auto">
-          Got paid? Give your customer a clean receipt before you leave. Works for cash, checks, cards and payment apps. Download a PDF or send a link.
-        </p>
-      </section>
+      <MakerHero title="Free receipt maker">
+        Got paid? Give your customer a clean receipt before you leave. Works for cash, checks, cards and payment apps. Download a PDF or send a link.
+      </MakerHero>
 
       <DocMaker kind="receipt" />
 
       <div className="max-w-4xl mx-auto px-6 py-16 space-y-14 no-print">
         <section>
-          <h2 className="text-2xl font-extrabold mb-4">How it works</h2>
+          <h2 className="text-3xl font-extrabold mb-6">How it works</h2>
           <HowItWorks
             steps={[
               { title: 'Say how they paid', body: 'Cash, check, card, bank transfer or an app. Add the date and a check number if there is one.' },
@@ -101,7 +98,7 @@ export default function ReceiptMakerPage() {
         <FaqSection faqs={faqs} />
 
         <section>
-          <h2 className="text-xl font-extrabold mb-3">Receipt templates by trade</h2>
+          <h2 className="text-2xl font-extrabold mb-3">Receipt templates by trade</h2>
           <RelatedLinks
             links={[
               { href: '/templates/contractor-receipt-template', label: 'Contractor receipt template' },

@@ -54,26 +54,26 @@ function LeadCaptureModal({ onClose }: { onClose: () => void }) {
 
   return (
     <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/70 px-4">
-      <div className="bg-zinc-900 border border-zinc-700 rounded-2xl p-8 max-w-sm w-full shadow-2xl">
+      <div className="bg-white border border-slate-300 rounded-2xl p-8 max-w-sm w-full shadow-2xl">
         {submitted ? (
           <div className="text-center">
-            <p className="text-amber-400 font-bold text-lg mb-2">You&apos;re on the list!</p>
-            <p className="text-zinc-400 text-sm mb-6">
+            <p className="text-blue-700 font-bold text-lg mb-2">You&apos;re on the list!</p>
+            <p className="text-slate-600 text-sm mb-6">
               We&apos;ll let you know when we add new free tools.
             </p>
             <button
               onClick={onClose}
-              className="bg-amber-400 hover:bg-amber-300 text-zinc-900 font-bold px-6 py-3 rounded-xl text-sm transition-colors"
+              className="bg-blue-600 hover:bg-blue-700 text-white font-bold px-6 py-3 rounded-xl text-sm transition-colors"
             >
               Close
             </button>
           </div>
         ) : (
           <>
-            <h3 className="text-white font-bold text-lg mb-2">
+            <h3 className="text-slate-900 font-bold text-lg mb-2">
               Want us to let you know when we add new free tools?
             </h3>
-            <p className="text-zinc-400 text-sm mb-5">
+            <p className="text-slate-600 text-sm mb-5">
               No spam. Just a quick heads-up when something new drops.
             </p>
             <input
@@ -81,18 +81,18 @@ function LeadCaptureModal({ onClose }: { onClose: () => void }) {
               placeholder="Your email address"
               value={email}
               onChange={(e) => setEmail(e.target.value)}
-              className="w-full bg-zinc-800 border border-zinc-700 text-white rounded-lg px-4 py-3 text-sm placeholder-zinc-500 focus:outline-none focus:ring-2 focus:ring-amber-400 focus:border-transparent mb-3"
+              className="w-full bg-slate-50 border border-slate-300 text-slate-900 rounded-lg px-4 py-3 text-sm placeholder-slate-400 focus:outline-none focus:ring-2 focus:ring-blue-500/30 focus:border-transparent mb-3"
             />
             <button
               onClick={handleSubmit}
               disabled={!email || submitting}
-              className="w-full bg-amber-400 hover:bg-amber-300 disabled:bg-zinc-700 disabled:text-zinc-500 disabled:cursor-not-allowed text-zinc-900 font-bold py-3 rounded-xl text-sm transition-colors mb-3"
+              className="w-full bg-blue-600 hover:bg-blue-700 disabled:bg-slate-200 disabled:text-slate-500 disabled:cursor-not-allowed text-white font-bold py-3 rounded-xl text-sm transition-colors mb-3"
             >
               {submitting ? "Saving…" : "Yes, keep me posted"}
             </button>
             <button
               onClick={onClose}
-              className="w-full text-zinc-500 hover:text-zinc-300 text-sm py-1 transition-colors"
+              className="w-full text-slate-500 hover:text-slate-700 text-sm py-1 transition-colors"
             >
               No thanks, skip
             </button>
@@ -104,14 +104,14 @@ function LeadCaptureModal({ onClose }: { onClose: () => void }) {
 }
 
 function ScoreBadge({ score }: { score: number }) {
-  let colorClass = "text-red-400";
-  if (score > 7) colorClass = "text-green-400";
-  else if (score >= 5) colorClass = "text-yellow-400";
+  let colorClass = "text-red-700";
+  if (score > 7) colorClass = "text-green-700";
+  else if (score >= 5) colorClass = "text-amber-700";
 
   return (
     <span className={`text-6xl font-black leading-none ${colorClass}`}>
       {score}
-      <span className="text-2xl font-bold text-zinc-500">/10</span>
+      <span className="text-2xl font-bold text-slate-500">/10</span>
     </span>
   );
 }
@@ -162,19 +162,16 @@ export default function FbListingAnalyzerPage() {
   };
 
   return (
-    <main className="min-h-screen bg-zinc-950 text-white">
+    <main className="min-h-screen bg-white text-slate-900">
       {showModal && <LeadCaptureModal onClose={() => setShowModal(false)} />}
 
       {/* Hero */}
-      <section className="border-b border-zinc-800 bg-zinc-900">
-        <div className="max-w-3xl mx-auto px-6 py-16 text-center">
-          <span className="inline-block text-xs font-semibold tracking-widest uppercase text-amber-400 mb-4">
-            Free Tool
-          </span>
-          <h1 className="text-4xl sm:text-5xl font-extrabold tracking-tight text-white mb-4 leading-tight">
+      <section className="border-b border-slate-200 bg-white">
+        <div className="max-w-3xl mx-auto px-6 py-16 text-center">
+          <h1 className="text-4xl sm:text-5xl font-extrabold tracking-tight text-slate-900 mb-4 leading-tight">
             Facebook Marketplace Listing Analyzer
           </h1>
-          <p className="text-zinc-400 text-lg max-w-xl mx-auto">
+          <p className="text-slate-600 text-lg max-w-xl mx-auto">
             Paste any listing, pick your trade, and get a score, specific
             gaps, and an improved version ready to copy.
           </p>
@@ -183,16 +180,16 @@ export default function FbListingAnalyzerPage() {
 
       {/* Tool */}
       <section className="max-w-3xl mx-auto px-6 py-12">
-        <div className="bg-zinc-900 border border-zinc-800 rounded-2xl p-8">
+        <div className="bg-white border border-slate-200 rounded-2xl p-8">
           {/* Trade */}
           <div className="mb-5">
-            <label className="block text-sm font-semibold text-zinc-300 mb-2">
-              Your Trade <span className="text-amber-400">*</span>
+            <label className="block text-sm font-semibold text-slate-700 mb-2">
+              Your Trade <span className="text-blue-700">*</span>
             </label>
             <select
               value={trade}
               onChange={(e) => setTrade(e.target.value)}
-              className="w-full bg-zinc-800 border border-zinc-700 text-white rounded-lg px-4 py-3 text-sm focus:outline-none focus:ring-2 focus:ring-amber-400 focus:border-transparent"
+              className="w-full bg-slate-50 border border-slate-300 text-slate-900 rounded-lg px-4 py-3 text-sm focus:outline-none focus:ring-2 focus:ring-blue-500/30 focus:border-transparent"
             >
               <option value="">Select your trade…</option>
               {TRADES.map((t) => (
@@ -205,15 +202,15 @@ export default function FbListingAnalyzerPage() {
 
           {/* Listing textarea */}
           <div className="mb-7">
-            <label className="block text-sm font-semibold text-zinc-300 mb-2">
-              Your Facebook Marketplace Listing <span className="text-amber-400">*</span>
+            <label className="block text-sm font-semibold text-slate-700 mb-2">
+              Your Facebook Marketplace Listing <span className="text-blue-700">*</span>
             </label>
             <textarea
               value={listing}
               onChange={(e) => setListing(e.target.value)}
               placeholder="Paste your Facebook Marketplace listing here..."
               rows={10}
-              className="w-full bg-zinc-800 border border-zinc-700 text-white rounded-lg px-4 py-3 text-sm placeholder-zinc-500 focus:outline-none focus:ring-2 focus:ring-amber-400 focus:border-transparent resize-y leading-relaxed"
+              className="w-full bg-slate-50 border border-slate-300 text-slate-900 rounded-lg px-4 py-3 text-sm placeholder-slate-400 focus:outline-none focus:ring-2 focus:ring-blue-500/30 focus:border-transparent resize-y leading-relaxed"
             />
           </div>
 
@@ -221,7 +218,7 @@ export default function FbListingAnalyzerPage() {
           <button
             onClick={handleAnalyze}
             disabled={!trade || !listing.trim() || loading}
-            className="w-full bg-amber-400 hover:bg-amber-300 disabled:bg-zinc-700 disabled:text-zinc-500 disabled:cursor-not-allowed text-zinc-900 font-bold text-base py-4 rounded-xl transition-colors duration-150"
+            className="w-full bg-blue-600 hover:bg-blue-700 disabled:bg-slate-200 disabled:text-slate-500 disabled:cursor-not-allowed text-white font-bold text-base py-4 rounded-xl transition-colors duration-150"
           >
             {loading ? (
               <span className="flex items-center justify-center gap-2">
@@ -252,7 +249,7 @@ export default function FbListingAnalyzerPage() {
           </button>
 
           {error && (
-            <p className="mt-4 text-red-400 text-sm text-center">{error}</p>
+            <p className="mt-4 text-red-700 text-sm text-center">{error}</p>
           )}
         </div>
 
@@ -260,13 +257,13 @@ export default function FbListingAnalyzerPage() {
         {result && (
           <div className="mt-8 space-y-6">
             {/* Score + Verdict */}
-            <div className="bg-zinc-900 border border-zinc-800 rounded-2xl p-8">
+            <div className="bg-white border border-slate-200 rounded-2xl p-8">
               <div className="flex flex-col sm:flex-row sm:items-center gap-4">
                 <div className="shrink-0">
                   <ScoreBadge score={result.score} />
                 </div>
                 <div>
-                  <p className="text-zinc-300 text-base leading-relaxed">
+                  <p className="text-slate-700 text-base leading-relaxed">
                     {result.verdict}
                   </p>
                 </div>
@@ -274,66 +271,66 @@ export default function FbListingAnalyzerPage() {
             </div>
 
             {/* What's Working */}
-            <div className="bg-zinc-900 border border-zinc-800 rounded-2xl p-6">
-              <h2 className="text-white font-bold text-lg mb-4 flex items-center gap-2">
-                <span className="text-green-400">&#10003;</span> What&apos;s Working
+            <div className="bg-white border border-slate-200 rounded-2xl p-6">
+              <h2 className="text-slate-900 font-bold text-lg mb-4 flex items-center gap-2">
+                <span className="text-green-700">&#10003;</span> What&apos;s Working
               </h2>
               <ul className="space-y-2">
                 {result.whatsWorking.map((item, i) => (
                   <li key={i} className="flex items-start gap-3">
-                    <span className="text-green-400 mt-0.5 shrink-0">&#8226;</span>
-                    <span className="text-zinc-300 text-sm leading-relaxed">{item}</span>
+                    <span className="text-green-700 mt-0.5 shrink-0">&#8226;</span>
+                    <span className="text-slate-700 text-sm leading-relaxed">{item}</span>
                   </li>
                 ))}
               </ul>
             </div>
 
             {/* What's Missing */}
-            <div className="bg-zinc-900 border border-zinc-800 rounded-2xl p-6">
-              <h2 className="text-white font-bold text-lg mb-4 flex items-center gap-2">
-                <span className="text-red-400">&#9888;</span> What&apos;s Missing
+            <div className="bg-white border border-slate-200 rounded-2xl p-6">
+              <h2 className="text-slate-900 font-bold text-lg mb-4 flex items-center gap-2">
+                <span className="text-red-700">&#9888;</span> What&apos;s Missing
               </h2>
               <ul className="space-y-4">
                 {result.whatsMissing.map((item, i) => (
                   <li key={i} className="border-l-2 border-red-400/40 pl-4">
-                    <p className="text-white font-semibold text-sm mb-1">{item.issue}</p>
-                    <p className="text-zinc-400 text-sm leading-relaxed">{item.why}</p>
+                    <p className="text-slate-900 font-semibold text-sm mb-1">{item.issue}</p>
+                    <p className="text-slate-600 text-sm leading-relaxed">{item.why}</p>
                   </li>
                 ))}
               </ul>
             </div>
 
             {/* Improved Listing */}
-            <div className="bg-zinc-900 border border-zinc-800 rounded-2xl p-6">
+            <div className="bg-white border border-slate-200 rounded-2xl p-6">
               <div className="flex items-center justify-between mb-4">
-                <h2 className="text-white font-bold text-lg">
+                <h2 className="text-slate-900 font-bold text-lg">
                   Your Improved Listing
                 </h2>
                 <button
                   onClick={handleCopyImproved}
-                  className="text-sm bg-amber-400/10 hover:bg-amber-400/20 text-amber-400 font-semibold px-4 py-2 rounded-lg border border-amber-400/30 transition-colors"
+                  className="text-sm bg-blue-50 hover:bg-blue-50 text-blue-700 font-semibold px-4 py-2 rounded-lg border border-blue-200 transition-colors"
                 >
-                  {copied ? "✓ Copied!" : "Copy"}
+                  {copied ? "Copied" : "Copy"}
                 </button>
               </div>
-              <div className="bg-zinc-800 border border-zinc-700 rounded-xl px-5 py-4">
-                <p className="text-zinc-200 text-sm leading-relaxed whitespace-pre-wrap">
+              <div className="bg-slate-50 border border-slate-300 rounded-xl px-5 py-4">
+                <p className="text-slate-800 text-sm leading-relaxed whitespace-pre-wrap">
                   {result.improvedListing}
                 </p>
               </div>
             </div>
 
             {/* Upsell */}
-            <div className="bg-amber-400/10 border border-amber-400/30 rounded-2xl px-6 py-7 text-center">
-              <h3 className="text-white font-bold text-lg mb-2">
+            <div className="bg-blue-50 border border-blue-200 rounded-2xl px-6 py-7 text-center">
+              <h3 className="text-slate-900 font-bold text-lg mb-2">
                 Got the job? Send a pro estimate.
               </h3>
-              <p className="text-zinc-400 text-sm mb-5 max-w-sm mx-auto leading-relaxed">
+              <p className="text-slate-600 text-sm mb-5 max-w-sm mx-auto leading-relaxed">
                 Make a clean, branded estimate in 2 minutes. Your customer can approve it online. Free.
               </p>
               <Link
                 href="/estimate-maker"
-                className="inline-block bg-amber-400 hover:bg-amber-300 text-zinc-900 font-bold px-7 py-3 rounded-xl text-sm transition-colors"
+                className="inline-block bg-blue-600 hover:bg-blue-700 text-white font-bold px-7 py-3 rounded-xl text-sm transition-colors"
               >
                 Make a Free Estimate &rarr;
               </Link>

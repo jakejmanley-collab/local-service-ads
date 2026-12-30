@@ -256,20 +256,17 @@ export default function BeforeAfterToolPage() {
   const canGenerate = !!beforeFile && !!afterFile && !generating;
 
   return (
-    <main className="min-h-screen bg-zinc-950 text-white">
+    <main className="min-h-screen bg-white text-slate-900">
       {/* Hidden canvas for generation */}
       <canvas ref={canvasRef} style={{ display: "none" }} />
 
       {/* Hero */}
-      <section className="border-b border-zinc-800 bg-zinc-900">
-        <div className="max-w-3xl mx-auto px-6 py-16 text-center">
-          <span className="inline-block text-xs font-semibold tracking-widest uppercase text-amber-400 mb-4">
-            Free Tool
-          </span>
-          <h1 className="text-4xl sm:text-5xl font-extrabold tracking-tight text-white mb-4 leading-tight">
+      <section className="border-b border-slate-200 bg-white">
+        <div className="max-w-3xl mx-auto px-6 py-16 text-center">
+          <h1 className="text-4xl sm:text-5xl font-extrabold tracking-tight text-slate-900 mb-4 leading-tight">
             Before &amp; After Image Maker
           </h1>
-          <p className="text-zinc-400 text-lg max-w-xl mx-auto">
+          <p className="text-slate-600 text-lg max-w-xl mx-auto">
             Upload two photos and instantly get a polished 1080&times;1080
             before/after image — ready for Facebook Marketplace with your
             branding baked in.
@@ -279,21 +276,21 @@ export default function BeforeAfterToolPage() {
 
       {/* Tool */}
       <section className="max-w-3xl mx-auto px-6 py-12">
-        <div className="bg-zinc-900 border border-zinc-800 rounded-2xl p-8">
+        <div className="bg-white border border-slate-200 rounded-2xl p-8">
           {/* Upload zones */}
           <div className="grid sm:grid-cols-2 gap-5 mb-6">
             {/* Before */}
             <div>
-              <label className="block text-sm font-semibold text-zinc-300 mb-2">
-                Before Photo <span className="text-amber-400">*</span>
+              <label className="block text-sm font-semibold text-slate-700 mb-2">
+                Before Photo <span className="text-blue-700">*</span>
               </label>
               <div
                 className={`relative rounded-xl border-2 border-dashed transition-colors ${
                   beforeDragging
-                    ? "border-amber-400 bg-amber-400/5"
+                    ? "border-blue-600 bg-blue-50"
                     : beforePreview
-                    ? "border-zinc-700 bg-zinc-800"
-                    : "border-zinc-700 bg-zinc-800 hover:border-zinc-500"
+                    ? "border-slate-300 bg-slate-50"
+                    : "border-slate-300 bg-slate-50 hover:border-slate-400"
                 } cursor-pointer`}
                 style={{ minHeight: "180px" }}
                 onClick={() => !beforePreview && beforeInputRef.current?.click()}
@@ -317,7 +314,7 @@ export default function BeforeAfterToolPage() {
                         e.stopPropagation();
                         removeImage("before");
                       }}
-                      className="absolute top-2 right-2 bg-zinc-900/80 hover:bg-zinc-900 text-white rounded-full p-1 transition-colors"
+                      className="absolute top-2 right-2 bg-white hover:bg-slate-50 text-slate-900 rounded-full p-1 transition-colors"
                       aria-label="Remove before image"
                     >
                       <X className="w-4 h-4" />
@@ -325,11 +322,11 @@ export default function BeforeAfterToolPage() {
                   </div>
                 ) : (
                   <div className="flex flex-col items-center justify-center gap-2 py-10 px-4 text-center">
-                    <Upload className="w-8 h-8 text-zinc-500" />
-                    <p className="text-zinc-400 text-sm font-medium">
+                    <Upload className="w-8 h-8 text-slate-500" />
+                    <p className="text-slate-600 text-sm font-medium">
                       Click or drag &amp; drop
                     </p>
-                    <p className="text-zinc-600 text-xs">Before photo</p>
+                    <p className="text-slate-400 text-xs">Before photo</p>
                   </div>
                 )}
                 <input
@@ -347,16 +344,16 @@ export default function BeforeAfterToolPage() {
 
             {/* After */}
             <div>
-              <label className="block text-sm font-semibold text-zinc-300 mb-2">
-                After Photo <span className="text-amber-400">*</span>
+              <label className="block text-sm font-semibold text-slate-700 mb-2">
+                After Photo <span className="text-blue-700">*</span>
               </label>
               <div
                 className={`relative rounded-xl border-2 border-dashed transition-colors ${
                   afterDragging
-                    ? "border-amber-400 bg-amber-400/5"
+                    ? "border-blue-600 bg-blue-50"
                     : afterPreview
-                    ? "border-zinc-700 bg-zinc-800"
-                    : "border-zinc-700 bg-zinc-800 hover:border-zinc-500"
+                    ? "border-slate-300 bg-slate-50"
+                    : "border-slate-300 bg-slate-50 hover:border-slate-400"
                 } cursor-pointer`}
                 style={{ minHeight: "180px" }}
                 onClick={() => !afterPreview && afterInputRef.current?.click()}
@@ -380,7 +377,7 @@ export default function BeforeAfterToolPage() {
                         e.stopPropagation();
                         removeImage("after");
                       }}
-                      className="absolute top-2 right-2 bg-zinc-900/80 hover:bg-zinc-900 text-white rounded-full p-1 transition-colors"
+                      className="absolute top-2 right-2 bg-white hover:bg-slate-50 text-slate-900 rounded-full p-1 transition-colors"
                       aria-label="Remove after image"
                     >
                       <X className="w-4 h-4" />
@@ -388,11 +385,11 @@ export default function BeforeAfterToolPage() {
                   </div>
                 ) : (
                   <div className="flex flex-col items-center justify-center gap-2 py-10 px-4 text-center">
-                    <Upload className="w-8 h-8 text-zinc-500" />
-                    <p className="text-zinc-400 text-sm font-medium">
+                    <Upload className="w-8 h-8 text-slate-500" />
+                    <p className="text-slate-600 text-sm font-medium">
                       Click or drag &amp; drop
                     </p>
-                    <p className="text-zinc-600 text-xs">After photo</p>
+                    <p className="text-slate-400 text-xs">After photo</p>
                   </div>
                 )}
                 <input
@@ -412,29 +409,29 @@ export default function BeforeAfterToolPage() {
           {/* Optional fields */}
           <div className="grid sm:grid-cols-2 gap-5 mb-7">
             <div>
-              <label className="block text-sm font-semibold text-zinc-300 mb-2">
+              <label className="block text-sm font-semibold text-slate-700 mb-2">
                 Business Name{" "}
-                <span className="text-zinc-500 font-normal">(optional)</span>
+                <span className="text-slate-500 font-normal">(optional)</span>
               </label>
               <input
                 type="text"
                 placeholder="e.g. Johnson Plumbing"
                 value={businessName}
                 onChange={(e) => setBusinessName(e.target.value)}
-                className="w-full bg-zinc-800 border border-zinc-700 text-white rounded-lg px-4 py-3 text-sm placeholder-zinc-500 focus:outline-none focus:ring-2 focus:ring-amber-400 focus:border-transparent"
+                className="w-full bg-slate-50 border border-slate-300 text-slate-900 rounded-lg px-4 py-3 text-sm placeholder-slate-400 focus:outline-none focus:ring-2 focus:ring-blue-500/30 focus:border-transparent"
               />
             </div>
             <div>
-              <label className="block text-sm font-semibold text-zinc-300 mb-2">
+              <label className="block text-sm font-semibold text-slate-700 mb-2">
                 Phone Number{" "}
-                <span className="text-zinc-500 font-normal">(optional)</span>
+                <span className="text-slate-500 font-normal">(optional)</span>
               </label>
               <input
                 type="text"
                 placeholder="e.g. (615) 555-0123"
                 value={phone}
                 onChange={(e) => setPhone(e.target.value)}
-                className="w-full bg-zinc-800 border border-zinc-700 text-white rounded-lg px-4 py-3 text-sm placeholder-zinc-500 focus:outline-none focus:ring-2 focus:ring-amber-400 focus:border-transparent"
+                className="w-full bg-slate-50 border border-slate-300 text-slate-900 rounded-lg px-4 py-3 text-sm placeholder-slate-400 focus:outline-none focus:ring-2 focus:ring-blue-500/30 focus:border-transparent"
               />
             </div>
           </div>
@@ -443,7 +440,7 @@ export default function BeforeAfterToolPage() {
           <button
             onClick={handleGenerate}
             disabled={!canGenerate}
-            className="w-full bg-amber-400 hover:bg-amber-300 disabled:bg-zinc-700 disabled:text-zinc-500 disabled:cursor-not-allowed text-zinc-900 font-bold text-base py-4 rounded-xl transition-colors duration-150"
+            className="w-full bg-blue-600 hover:bg-blue-700 disabled:bg-slate-200 disabled:text-slate-500 disabled:cursor-not-allowed text-white font-bold text-base py-4 rounded-xl transition-colors duration-150"
           >
             {generating ? (
               <span className="flex items-center justify-center gap-2">
@@ -473,8 +470,8 @@ export default function BeforeAfterToolPage() {
         {/* Result */}
         {resultDataUrl && (
           <div className="mt-8">
-            <h2 className="text-xl font-bold text-white mb-4">Your Image</h2>
-            <div className="bg-zinc-900 border border-zinc-800 rounded-2xl p-6">
+            <h2 className="text-xl font-bold text-slate-900 mb-4">Your Image</h2>
+            <div className="bg-white border border-slate-200 rounded-2xl p-6">
               <div className="flex justify-center mb-5">
                 <img
                   src={resultDataUrl}
@@ -485,7 +482,7 @@ export default function BeforeAfterToolPage() {
               </div>
               <button
                 onClick={handleDownload}
-                className="w-full bg-amber-400 hover:bg-amber-300 text-zinc-900 font-bold py-3.5 rounded-xl text-sm transition-colors"
+                className="w-full bg-blue-600 hover:bg-blue-700 text-white font-bold py-3.5 rounded-xl text-sm transition-colors"
               >
                 Download Image (1080×1080 PNG)
               </button>
@@ -493,8 +490,8 @@ export default function BeforeAfterToolPage() {
 
             {/* Lead capture modal */}
             {showLeadCapture && (
-              <div className="mt-6 bg-zinc-900 border border-amber-400/40 rounded-2xl px-6 py-5">
-                <p className="text-white font-semibold mb-1">
+              <div className="mt-6 bg-white border border-blue-200 rounded-2xl px-6 py-5">
+                <p className="text-slate-900 font-semibold mb-1">
                   Want us to let you know when we add new free tools?
                 </p>
                 <div className="flex gap-2 mt-3">
@@ -503,19 +500,19 @@ export default function BeforeAfterToolPage() {
                     placeholder="your@email.com"
                     value={leadEmail}
                     onChange={(e) => setLeadEmail(e.target.value)}
-                    className="flex-1 bg-zinc-800 border border-zinc-700 text-white rounded-lg px-4 py-2.5 text-sm placeholder-zinc-500 focus:outline-none focus:ring-2 focus:ring-amber-400 focus:border-transparent"
+                    className="flex-1 bg-slate-50 border border-slate-300 text-slate-900 rounded-lg px-4 py-2.5 text-sm placeholder-slate-400 focus:outline-none focus:ring-2 focus:ring-blue-500/30 focus:border-transparent"
                   />
                   <button
                     onClick={handleLeadSubmit}
                     disabled={leadLoading || !leadEmail.includes("@")}
-                    className="bg-amber-400 hover:bg-amber-300 disabled:bg-zinc-700 disabled:text-zinc-500 text-zinc-900 font-bold px-4 py-2.5 rounded-lg text-sm transition-colors whitespace-nowrap"
+                    className="bg-blue-600 hover:bg-blue-700 disabled:bg-slate-200 disabled:text-slate-500 text-white font-bold px-4 py-2.5 rounded-lg text-sm transition-colors whitespace-nowrap"
                   >
                     {leadLoading ? "Sending…" : "Yes, keep me posted"}
                   </button>
                 </div>
                 <button
                   onClick={() => setShowLeadCapture(false)}
-                  className="mt-3 text-xs text-zinc-500 hover:text-zinc-400 transition-colors"
+                  className="mt-3 text-xs text-slate-500 hover:text-slate-700 transition-colors"
                 >
                   No thanks
                 </button>
@@ -523,24 +520,24 @@ export default function BeforeAfterToolPage() {
             )}
 
             {leadSubmitted && (
-              <div className="mt-6 bg-zinc-900 border border-zinc-700 rounded-2xl px-6 py-4 text-center">
-                <p className="text-zinc-300 text-sm">
+              <div className="mt-6 bg-white border border-slate-300 rounded-2xl px-6 py-4 text-center">
+                <p className="text-slate-700 text-sm">
                   Got it — check your inbox soon.
                 </p>
               </div>
             )}
 
             {/* Upsell */}
-            <div className="mt-6 bg-amber-400/10 border border-amber-400/30 rounded-2xl px-6 py-5 text-center">
-              <p className="text-amber-300 font-semibold mb-1">
+            <div className="mt-6 bg-blue-50 border border-blue-200 rounded-2xl px-6 py-5 text-center">
+              <p className="text-blue-700 font-semibold mb-1">
                 Got the job? Send a pro estimate.
               </p>
-              <p className="text-zinc-400 text-sm mb-4">
+              <p className="text-slate-600 text-sm mb-4">
                 Make a clean, branded estimate in 2 minutes. Your customer can approve it online. Free.
               </p>
               <Link
                 href="/estimate-maker"
-                className="inline-block bg-amber-400 hover:bg-amber-300 text-zinc-900 font-bold px-6 py-3 rounded-xl text-sm transition-colors"
+                className="inline-block bg-blue-600 hover:bg-blue-700 text-white font-bold px-6 py-3 rounded-xl text-sm transition-colors"
               >
                 Make a Free Estimate &rarr;
               </Link>
@@ -550,16 +547,16 @@ export default function BeforeAfterToolPage() {
 
         {/* Upsell shown before generation too */}
         {!resultDataUrl && (
-          <div className="mt-8 bg-amber-400/10 border border-amber-400/30 rounded-2xl px-6 py-5 text-center">
-            <p className="text-amber-300 font-semibold mb-1">
+          <div className="mt-8 bg-blue-50 border border-blue-200 rounded-2xl px-6 py-5 text-center">
+            <p className="text-blue-700 font-semibold mb-1">
                 Got the job? Send a pro estimate.
               </p>
-            <p className="text-zinc-400 text-sm mb-4">
+            <p className="text-slate-600 text-sm mb-4">
                 Make a clean, branded estimate in 2 minutes. Your customer can approve it online. Free.
               </p>
             <Link
               href="/estimate-maker"
-              className="inline-block bg-amber-400 hover:bg-amber-300 text-zinc-900 font-bold px-6 py-3 rounded-xl text-sm transition-colors"
+              className="inline-block bg-blue-600 hover:bg-blue-700 text-white font-bold px-6 py-3 rounded-xl text-sm transition-colors"
             >
                 Make a Free Estimate &rarr;
               </Link>
