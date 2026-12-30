@@ -61,7 +61,8 @@ export function reminderEmail(d: { id: string; number: string; customer_name: st
 }
 
 /** Sends today's reminders. Safe to run twice: each one is claimed in the database before it goes out. */
-export async function sendDueReminders(now = new Date(), send: Send = viaResend, pause = 600, onlyUser?: string) {
+export async function sendDueReminders(now = new Date(), send: Send = viaResend, pause = 600, onlyUser?: string, budget = 20000) {
+  const stopAt = Date.now() + budget; // finish well inside the host's time limit, never halfway through an email
   const db = getServiceSupabase();
   const today = now.toISOString().slice(0, 10);
   const shift = (n: number) => new Date(Date.parse(`${today}T00:00:00Z`) + n * DAY).toISOString().slice(0, 10);
@@ -92,6 +93,7 @@ export async function sendDueReminders(now = new Date(), send: Send = viaResend,
     const a = accounts.get(d.user_id);
     const stage = stageToday(d, today);
     if (!stage || !a || !a.auto_remind || !isPro(a, now.getTime())) continue;
+    if (Date.now() > stopAt) { out.held++; continue; }
     if (total >= WHOLE_SITE || (perAccount.get(d.user_id) || 0) >= PER_ACCOUNT) { out.held++; continue; }
     const claim = await db.from('pro_reminders').insert({ doc_id: d.id, stage, sent_to: d.customer_email });
     if (claim.error) {
@@ -115,6 +117,6 @@ export async function sendDueReminders(now = new Date(), send: Send = viaResend,
     }
     if (pause) await new Promise((ok) => setTimeout(ok, pause));
   }
-  if (out.held) console.error(`${out.held} reminders held back by the daily limit`);
+  if (out.held) console.error(`${out.held} reminders held back by the daily limit or the clock`);
   return out;
 }
