@@ -44,7 +44,7 @@ export const TOOL_GROUPS: { title: string; body: string; tools: ToolLink[] }[] =
       { href: '/tools/gbp-description', title: 'Google profile description', body: 'A clear description for your Google Business Profile.', icon: Store },
       { href: '/tools/bio-writer', title: 'Contractor bio writer', body: 'A short and a full bio for profiles and your website.', icon: UserRound },
       { href: '/tools/service-area-writer', title: 'Service area page writer', body: 'Website copy for the towns you cover.', icon: MapPinned },
-      { href: '/tools/service-area-checker', title: 'Service area checker', body: 'Which cities are within your drive, biggest first.', icon: MapPin },
+      { href: '/tools/service-area-checker', title: 'Service area checker', body: 'The towns within your drive, and how far each one is.', icon: MapPin },
       { href: '/tools/before-after-tool', title: 'Before and after maker', body: 'Put two job photos side by side, ready to post.', icon: Images },
     ],
   },
@@ -52,7 +52,7 @@ export const TOOL_GROUPS: { title: string; body: string; tools: ToolLink[] }[] =
     title: 'Facebook Marketplace',
     body: 'Write listings that read well and stay visible.',
     tools: [
-      { href: '/tools/fb-listing-analyzer', title: 'Listing analyzer', body: 'A score, the gaps, and a better version of your listing.', icon: ScanSearch },
+      { href: '/tools/fb-listing-analyzer', title: 'Listing analyzer', body: 'A score, the gaps, and a rewrite to finish off.', icon: ScanSearch },
       { href: '/tools/shadowban-checker', title: 'Flagged word checker', body: 'Find words that may hold a listing back, with safer swaps.', icon: AlertTriangle },
       { href: '/tools/cross-platform-formatter', title: 'Listing formatter', body: 'One set of details, formatted for three sites.', icon: LayoutList },
     ],

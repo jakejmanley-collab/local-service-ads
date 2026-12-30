@@ -23,8 +23,9 @@ Generate 6 short, punchy ad headlines for a ${trade} business in ${city}${servic
 
 Rules:
 - Each headline must be under 10 words
-- Use power words that build trust and urgency (Licensed, Fast, Affordable, Local, Trusted, Same-Day, etc.)
+- Use power words that build trust and urgency (Fast, Local, Tidy, Friendly, Fair Prices, Free Quote, etc.)
 - Some should include the city name naturally
+- Never claim the business is licensed, insured, certified, award-winning, 24/7 or same-day unless the specialty above says so
 - Avoid generic filler like "Best in Town" or "We're the Best"
 - Write for Facebook Marketplace, Kijiji, or local flyer ads
 
