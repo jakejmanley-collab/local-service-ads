@@ -27,6 +27,7 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     priority,
   });
 
+  const popular = ['google-review-link', 'qr-code-generator', 'timesheet-template', 'work-order-template', 'purchase-order-template', 'cleaning-checklist', 'email-signature'];
   const toolPages = [
     'headline-generator', 'bio-writer', 'review-response', 'estimate-email', 'gbp-description',
     'service-area-writer', 'voicemail-script', 'job-posting', 'fb-listing-analyzer',
@@ -45,6 +46,7 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     ...TEMPLATE_PAGES.map((t) => page(`/templates/${t.slug}`, 0.85)),
     page('/tools', 0.8, 'weekly'),
     ...CALCULATORS.map((c) => page(`/tools/${c.slug}`, 0.85)),
+    ...popular.map((t) => page(`/tools/${t}`, 0.85)),
     ...toolPages.map((t) => page(`/tools/${t}`, 0.7)),
     page('/locations', 0.5),
     ...(articles || []).map((a) => ({

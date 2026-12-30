@@ -18,7 +18,7 @@ export default function CalculatorForm({ slug }: { slug: string }) {
 
   function addToEstimate() {
     if (typeof result === 'string' || !result.item) return;
-    const line = { description: result.item.description, quantity: result.item.quantity, unitPrice: result.item.unitPrice ?? 0 };
+    const line = { description: result.item.description, qty: result.item.quantity, unitPrice: result.item.unitPrice ?? 0 };
     try {
       let draft: DocData | null = null;
       try {
@@ -39,7 +39,7 @@ export default function CalculatorForm({ slug }: { slug: string }) {
     <div className="grid md:grid-cols-[1.1fr_1fr] gap-5 items-start">
       <form className="panel sm:p-6 grid grid-cols-2 gap-x-4 gap-y-4 items-end" onSubmit={(e) => e.preventDefault()}>
         {calc.fields.map((f) => (
-          <div key={f.id} className={f.type === 'select' ? 'col-span-2' : ''}>
+          <div key={f.id} className={f.type === 'select' && !f.half ? 'col-span-2' : ''}>
             <label htmlFor={f.id} className="field-label">
               {f.label}{f.unit && f.unit !== '$' ? <span className="text-slate-500 font-normal"> ({f.unit})</span> : f.unit === '$' ? <span className="text-slate-500 font-normal"> ($)</span> : null}
             </label>

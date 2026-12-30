@@ -1,8 +1,8 @@
 import {
-  AlertTriangle, BellRing, Calculator, Clock, DraftingCompass, FileCheck2, FilePen, FileText, Images, LayoutList, LucideIcon, Mail, MapPin, MapPinned, Megaphone,
+  AlertTriangle, BellRing, BrickWall, Calculator, Car, ClipboardCheck, ClipboardList, Clock, DraftingCompass, Leaf, PackageCheck, PenLine, QrCode, Ruler, Star, FileCheck2, FilePen, FileText, Images, LayoutList, LucideIcon, Mail, MapPin, MapPinned, Megaphone,
   MessageSquareQuote, Percent, PhoneCall, Receipt, ScanSearch, Store, Tags, UserRound, UsersRound,
 } from 'lucide-react';
-import { CALCULATORS } from './calculators';
+import { CALCULATORS, CalcGroup } from './calculators';
 
 export interface ToolLink {
   href: string;
@@ -19,8 +19,8 @@ export const MAKERS: ToolLink[] = [
 ];
 
 // Its own icon for the odd ones out; the rest share one per group.
-const CALC_ICON: Record<string, LucideIcon> = { 'time-card-calculator': Clock };
-const calculators = (group: 'Money' | 'Materials' | 'Measuring', icon: LucideIcon): ToolLink[] =>
+const CALC_ICON: Record<string, LucideIcon> = { 'time-card-calculator': Clock, 'overtime-calculator': Clock, 'mileage-calculator': Car, 'feet-and-inches-calculator': Ruler, 'mm-to-inches-calculator': Ruler };
+const calculators = (group: CalcGroup, icon: LucideIcon): ToolLink[] =>
   CALCULATORS.filter((c) => c.group === group).map((c) => ({ href: `/tools/${c.slug}`, title: c.title, body: c.short, icon: CALC_ICON[c.slug] || icon }));
 
 export const TOOL_GROUPS: { title: string; body: string; tools: ToolLink[] }[] = [
@@ -33,13 +33,28 @@ export const TOOL_GROUPS: { title: string; body: string; tools: ToolLink[] }[] =
       { href: '/tools/payment-reminder', title: 'Payment reminder writer', body: 'Polite wording for an unpaid invoice, from gentle to firm.', icon: BellRing },
     ],
   },
-  { title: 'Money calculators', body: 'Rates, margins, tax and hours.', tools: calculators('Money', Percent) },
-  { title: 'Material calculators', body: 'How much to order, with waste. Add the result straight to an estimate.', tools: calculators('Materials', Calculator) },
-  { title: 'Measuring', body: 'Areas, slopes, stairs and even spacing.', tools: calculators('Measuring', DraftingCompass) },
+  {
+    title: 'Crew and supplies',
+    body: 'Sheets for the crew, the supplier and the shop. Fill in and print.',
+    tools: [
+      { href: '/tools/work-order-template', title: 'Work order template', body: 'Address, tasks and materials on one page for the crew.', icon: ClipboardList },
+      { href: '/tools/timesheet-template', title: 'Timesheet template', body: 'A weekly sheet that adds up the hours. Prints blank too.', icon: Clock },
+      { href: '/tools/purchase-order-template', title: 'Purchase order template', body: 'Order from a supplier with the totals worked out.', icon: PackageCheck },
+      { href: '/tools/cleaning-checklist', title: 'House cleaning checklist', body: 'Room by room, for regular, deep and move-out cleans.', icon: ClipboardCheck },
+    ],
+  },
+  { title: 'Money calculators', body: 'Rates, pay, fees, tax and hours.', tools: calculators('Money', Percent) },
+  { title: 'Concrete, brick and paving', body: 'How much to order, with waste. Add the result straight to an estimate.', tools: calculators('Concrete, brick and paving', BrickWall) },
+  { title: 'Yard and landscaping', body: 'Stone, soil, sod and seed for the area you measured.', tools: calculators('Yard and landscaping', Leaf) },
+  { title: 'Building materials', body: 'Boards, sheets, paint and coverings, inside and out.', tools: calculators('Building materials', Calculator) },
+  { title: 'Measuring', body: 'Areas, tape measure math, slopes and even spacing.', tools: calculators('Measuring', DraftingCompass) },
   {
     title: 'Getting found',
     body: 'Listings, ads and profiles that bring in calls.',
     tools: [
+      { href: '/tools/google-review-link', title: 'Google review link and QR code', body: 'A card to print and a message to send after the job.', icon: Star },
+      { href: '/tools/qr-code-generator', title: 'QR code generator', body: 'For trucks, yard signs and cards. It never expires.', icon: QrCode },
+      { href: '/tools/email-signature', title: 'Email signature maker', body: 'Your name, number and license, ready to paste.', icon: PenLine },
       { href: '/tools/headline-generator', title: 'Ad headline generator', body: 'Six headlines for Marketplace, Kijiji and flyers.', icon: Megaphone },
       { href: '/tools/gbp-description', title: 'Google profile description', body: 'A clear description for your Google Business Profile.', icon: Store },
       { href: '/tools/bio-writer', title: 'Contractor bio writer', body: 'A short and a full bio for profiles and your website.', icon: UserRound },
