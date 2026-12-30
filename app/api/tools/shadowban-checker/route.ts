@@ -1,5 +1,6 @@
 import { NextRequest, NextResponse } from "next/server";
 import { GoogleGenerativeAI } from "@google/generative-ai";
+import { withLimit } from '@/lib/usage';
 
 const genAI = new GoogleGenerativeAI(process.env.GEMINI_API_KEY!);
 
@@ -159,7 +160,7 @@ function runHardcodedChecks(listing: string): RawFlag[] {
 
 // ── Route handler ──────────────────────────────────────────────────────────
 
-export async function POST(req: NextRequest) {
+export const POST = withLimit('ai', async (req: NextRequest) => {
   try {
     const { listing } = await req.json();
 
@@ -172,7 +173,7 @@ export async function POST(req: NextRequest) {
 
     const hardcodedFlags = runHardcodedChecks(listing);
 
-    const model = genAI.getGenerativeModel({ model: "gemini-2.5-flash" });
+    const model = genAI.getGenerativeModel({ model: "gemini-2.5-flash", generationConfig: { maxOutputTokens: 8192 } });
 
     const flagSummary =
       hardcodedFlags.length > 0
@@ -294,4 +295,4 @@ The cleanedListing must be natural-sounding and ready to post.`;
       { status: 500 }
     );
   }
-}
+});

@@ -1,6 +1,7 @@
 import { NextResponse } from 'next/server';
+import { withLimit } from '@/lib/usage';
 
-export async function POST(req: Request) {
+export const POST = withLimit('ai', async (req: Request) => {
   try {
     const { businessName, platform, services } = await req.json();
 
@@ -9,14 +10,14 @@ export async function POST(req: Request) {
     Business Name: ${businessName}
     Core Offer / Services: ${services}`;
 
-    const response = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/gemini-1.5-flash:generateContent?key=${process.env.GEMINI_API_KEY}`, {
+    const response = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent?key=${process.env.GEMINI_API_KEY}`, {
       method: 'POST',
       headers: {
         'Content-Type': 'application/json',
       },
       body: JSON.stringify({
         contents: [{ parts: [{ text: prompt }] }],
-        generationConfig: { temperature: 0.7 }
+        generationConfig: { temperature: 0.7, maxOutputTokens: 8192 }
       }),
     });
 
@@ -32,4 +33,4 @@ export async function POST(req: Request) {
   } catch (error: any) {
     return NextResponse.json({ error: error.message }, { status: 500 });
   }
-}
+});

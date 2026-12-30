@@ -1,9 +1,10 @@
 import { NextRequest, NextResponse } from "next/server";
 import { GoogleGenerativeAI } from "@google/generative-ai";
+import { withLimit } from '@/lib/usage';
 
 const genAI = new GoogleGenerativeAI(process.env.GEMINI_API_KEY!);
 
-export async function POST(req: NextRequest) {
+export const POST = withLimit('ai', async (req: NextRequest) => {
   try {
     const { listing, trade } = await req.json();
 
@@ -14,7 +15,7 @@ export async function POST(req: NextRequest) {
       );
     }
 
-    const model = genAI.getGenerativeModel({ model: "gemini-2.5-flash" });
+    const model = genAI.getGenerativeModel({ model: "gemini-2.5-flash", generationConfig: { maxOutputTokens: 8192 } });
 
     const prompt = `You are an expert Facebook Marketplace coach for local service contractors. You have reviewed thousands of listings and know exactly what separates a listing that gets ignored from one that generates calls.
 
@@ -68,4 +69,4 @@ Rules:
       { status: 500 }
     );
   }
-}
+});

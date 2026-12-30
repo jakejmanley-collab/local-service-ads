@@ -1,23 +1,11 @@
 import { NextRequest, NextResponse } from 'next/server';
 import { GoogleGenerativeAI } from '@google/generative-ai';
+import { withLimit } from '@/lib/usage';
 
 export const dynamic = 'force-dynamic';
 
-// Simple per-instance limit so one visitor can't run up the AI bill.
-const hits = new Map<string, number[]>();
-function limited(ip: string) {
-  const now = Date.now();
-  const recent = (hits.get(ip) || []).filter((t) => now - t < 60 * 60 * 1000);
-  recent.push(now);
-  hits.set(ip, recent);
-  return recent.length > 20;
-}
-
-export async function POST(req: NextRequest) {
+export const POST = withLimit('ai', async (req: NextRequest) => {
   try {
-    const ip = req.headers.get('x-forwarded-for')?.split(',')[0]?.trim() || 'unknown';
-    if (limited(ip)) return NextResponse.json({ error: 'You’ve hit the hourly limit. Please try again later.' }, { status: 429 });
-
     const { trade, job, zip } = await req.json();
     const jobText = String(job || '').trim().slice(0, 800);
     const tradeText = String(trade || 'General Contractor').slice(0, 60);
@@ -47,7 +35,7 @@ Return only JSON: {"jobTitle": string, "items": [{"description": string, "qty": 
     const genAI = new GoogleGenerativeAI(process.env.GEMINI_API_KEY!);
     const model = genAI.getGenerativeModel({
       model: 'gemini-2.5-flash',
-      generationConfig: { responseMimeType: 'application/json', temperature: 0.4 },
+      generationConfig: { responseMimeType: 'application/json', temperature: 0.4, maxOutputTokens: 8192 },
     });
     const result = await model.generateContent(prompt);
     const parsed = JSON.parse(result.response.text());
@@ -71,4 +59,4 @@ Return only JSON: {"jobTitle": string, "items": [{"description": string, "qty": 
     console.error('estimate-ai failed', err);
     return NextResponse.json({ error: 'Couldn’t draft line items right now. Please try again.' }, { status: 500 });
   }
-}
+});

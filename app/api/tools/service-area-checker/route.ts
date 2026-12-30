@@ -3,6 +3,7 @@ import { GoogleGenerativeAI } from "@google/generative-ai";
 // us-zips exports a default object mapping zip string -> { zip, lat, lng, city, state_id, state_name, population, density, county_name, timezone }
 // @ts-ignore
 import zips from "us-zips";
+import { withLimit } from '@/lib/usage';
 
 function haversineDistance(lat1: number, lon1: number, lat2: number, lon2: number): number {
   const R = 3958.8;
@@ -13,7 +14,7 @@ function haversineDistance(lat1: number, lon1: number, lat2: number, lon2: numbe
   return R * 2 * Math.atan2(Math.sqrt(a), Math.sqrt(1 - a));
 }
 
-export async function POST(req: NextRequest) {
+export const POST = withLimit('ai', async (req: NextRequest) => {
   try {
     const { zipCode, radiusMiles, trade } = await req.json();
 
@@ -54,7 +55,7 @@ export async function POST(req: NextRequest) {
     const topAreas = nearby.sort((a, b) => b.population - a.population).slice(0, 25);
 
     const genAI = new GoogleGenerativeAI(process.env.GEMINI_API_KEY!);
-    const model = genAI.getGenerativeModel({ model: "gemini-2.5-flash" });
+    const model = genAI.getGenerativeModel({ model: "gemini-2.5-flash", generationConfig: { maxOutputTokens: 8192 } });
 
     const prompt = `You are a local marketing expert helping a ${trade} contractor maximize their Facebook Marketplace reach.
 
@@ -93,4 +94,4 @@ Only return valid JSON. No markdown fences.`;
     console.error("Service area checker error:", err);
     return NextResponse.json({ error: "Something went wrong. Please try again." }, { status: 500 });
   }
-}
+});

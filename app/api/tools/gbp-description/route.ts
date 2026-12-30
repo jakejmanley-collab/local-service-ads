@@ -1,9 +1,10 @@
 import { NextRequest, NextResponse } from "next/server";
 import { GoogleGenerativeAI } from "@google/generative-ai";
+import { withLimit } from '@/lib/usage';
 
 const genAI = new GoogleGenerativeAI(process.env.GEMINI_API_KEY!);
 
-export async function POST(req: NextRequest) {
+export const POST = withLimit('ai', async (req: NextRequest) => {
   try {
     const { trade, city, businessName, yearsExperience, specialties, licensedInsured } = await req.json();
 
@@ -14,7 +15,7 @@ export async function POST(req: NextRequest) {
       );
     }
 
-    const model = genAI.getGenerativeModel({ model: "gemini-2.5-flash" });
+    const model = genAI.getGenerativeModel({ model: "gemini-2.5-flash", generationConfig: { maxOutputTokens: 8192 } });
 
     const context = [
       `Trade: ${trade}`,
@@ -59,4 +60,4 @@ Return ONLY the description text. No quotes, no explanation.`;
       { status: 500 }
     );
   }
-}
+});
