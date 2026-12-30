@@ -29,6 +29,14 @@ export async function saveRecord(rec: SharedDocRecord) {
   if (error) throw new Error(error.message);
 }
 
+// A view is noted in its own file and never touches the document itself. When both
+// were saved in one file, a view landing late could wipe out the customer's approval.
+export async function markViewed(id: string) {
+  if (!validId(id)) return;
+  const body = new Blob([JSON.stringify({ viewedAt: new Date().toISOString() })], { type: 'application/json' });
+  await getServiceSupabase().storage.from(BUCKET).upload(`${id}.viewed.json`, body, { upsert: false, contentType: 'application/json', cacheControl: '0' });
+}
+
 export async function loadRecord(id: string): Promise<SharedDocRecord | null> {
   noStore(); // status changes (viewed/approved) must never come from a cache
   if (!validId(id)) return null;
@@ -36,7 +44,12 @@ export async function loadRecord(id: string): Promise<SharedDocRecord | null> {
   const { data, error } = await sb.storage.from(BUCKET).download(`${id}.json`);
   if (error || !data) return null;
   try {
-    return JSON.parse(await data.text()) as SharedDocRecord;
+    const rec = JSON.parse(await data.text()) as SharedDocRecord;
+    if (rec.status === 'sent') {
+      const viewed = await sb.storage.from(BUCKET).download(`${id}.viewed.json`);
+      if (viewed.data) return { ...rec, status: 'viewed', viewedAt: JSON.parse(await viewed.data.text()).viewedAt };
+    }
+    return rec;
   } catch {
     return null;
   }
