@@ -71,7 +71,7 @@ export default function TemplatePage({ params }: { params: { slug: string } }) {
     : isEstimate
     ? [
         { q: `Is this ${trade.name.toLowerCase()} estimate template free?`, a: 'Yes. Fill it in, download a PDF or send it online as many times as you like. No signup, and your business details are saved on your device.' },
-        { q: 'Can my customer approve the estimate online?', a: 'Yes. Click “Send online”, then text or email the link. Your customer types their name and taps Approve, and you can check the status from your list.' },
+        { q: 'Can my customer approve the estimate online?', a: 'Yes. Click “Send a link they can approve”, then text or email the link. Your customer types their name and taps Approve, and you can check the status from your list.' },
         { q: 'Can I change the sample line items?', a: `Yes. The sample items are a typical ${trade.name.toLowerCase()} job to get you started. Edit, delete or add lines, or describe your job and let AI write new ones.` },
       ]
     : isReceipt

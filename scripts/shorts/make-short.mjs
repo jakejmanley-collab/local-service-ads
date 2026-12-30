@@ -29,6 +29,7 @@ if (!cfg) {
 }
 
 const SITE = 'https://www.aretifi.com';
+const LOCAL = process.env.SHORTS_LOCAL; // e.g. http://localhost:3200: pages come from the test copy, the address on screen stays the real one
 const OUT = path.join(ROOT, 'output', 'shorts');
 const CACHE = path.join(OUT, 'cache');
 const FRAMES = path.join(OUT, `frames-${slug}`);
@@ -96,29 +97,43 @@ for (const [beat, text] of Object.entries(cfg.beats)) {
 
 // ── Stage: captions on top, the live site in a phone frame below ────────────
 const SCALE = 900 / 390;
-const stageHtml = `<!doctype html><meta charset="utf-8"><style>
+// Same mark, colours and fonts as the site (components/Logo.tsx, app/layout.tsx).
+const LOGO = `<svg viewBox="0 0 32 32" width="190" height="190">
+      <rect width="32" height="32" rx="8" fill="#2447ca" />
+      <g transform="rotate(-5 14 15)">
+        <rect x="8" y="6" width="13.5" height="18" rx="1.8" fill="#fff" />
+        <rect x="10.4" y="9" width="6" height="1.9" rx=".95" fill="#2447ca" />
+        <rect x="10.4" y="12.9" width="8.7" height="1.3" rx=".65" fill="#b9c4dc" />
+        <rect x="10.4" y="15.8" width="8.7" height="1.3" rx=".65" fill="#b9c4dc" />
+      </g>
+      <circle cx="21.6" cy="22" r="5.6" fill="#16a34a" stroke="#2447ca" stroke-width="1.4" />
+      <path d="M19.1 22.2l1.8 1.8 3.4-3.7" fill="none" stroke="#fff" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" />
+    </svg>`;
+const stageHtml = `<!doctype html><meta charset="utf-8"><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow:wght@600;700&family=Public+Sans:wght@400;600&display=block"><style>
 *{box-sizing:border-box;margin:0}
-body{width:1080px;height:1920px;overflow:hidden;background:linear-gradient(160deg,#0f172a,#1e3a8a);font-family:"Segoe UI",Arial,sans-serif;color:#fff}
-#cap{position:absolute;left:60px;right:60px;top:110px;height:270px;display:flex;align-items:center;justify-content:center;text-align:center;font-size:68px;line-height:1.14;font-weight:800;letter-spacing:-1px;text-wrap:balance}
+body{width:1080px;height:1920px;overflow:hidden;background:#101b3f;font-family:"Public Sans","Segoe UI",sans-serif;color:#fff}
+#cap{position:absolute;left:60px;right:60px;top:110px;height:270px;display:flex;align-items:center;justify-content:center;text-align:center;font-family:Barlow,"Segoe UI",sans-serif;font-size:76px;line-height:1.1;font-weight:700;letter-spacing:-1px;text-wrap:balance}
 #phone{position:absolute;left:76px;top:410px;width:928px;height:1600px;border:14px solid #020617;border-radius:64px;overflow:hidden;background:#fff;box-shadow:0 30px 90px rgba(0,0,0,.5)}
 iframe{border:0;width:390px;height:${Math.ceil(1500 / SCALE)}px;transform:scale(${SCALE});transform-origin:0 0}
 #tag{position:absolute;left:50%;transform:translateX(-50%);top:384px;background:#16a34a;padding:10px 30px;border-radius:99px;font-size:34px;font-weight:700;display:none;white-space:nowrap}
 #dot{pointer-events:none;position:absolute;width:84px;height:84px;margin:-42px 0 0 -42px;border-radius:50%;background:rgba(37,99,235,.4);border:5px solid #fff;box-shadow:0 4px 18px rgba(0,0,0,.4);opacity:0}
-#end{position:absolute;inset:0;background:linear-gradient(160deg,#0f172a,#1e3a8a);display:none;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding:0 80px 260px}
-#end b{font-size:132px;letter-spacing:-4px;line-height:1}
-#end p{font-size:58px;font-weight:700;margin-top:44px;line-height:1.25}
+#end{position:absolute;inset:0;background:#101b3f;display:none;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding:0 80px 260px}
+#end svg{margin-bottom:56px}
+#end b{font-family:Barlow,"Segoe UI",sans-serif;font-size:150px;font-weight:700;letter-spacing:-4px;line-height:1}
+#end p{font-size:54px;font-weight:600;margin-top:44px;line-height:1.25}
 #end i{font-style:normal;font-size:30px;opacity:.7;margin-top:70px}
 </style><div id="cap"></div><div id="phone"><iframe name="site" src="/estimate-maker"></iframe></div><div id="tag">What your customer sees</div><div id="dot"></div>
-<div id="end"><b>aretifi.com</b><p>Free estimates &amp; invoices<br>for trades. No sign-up.</p><i>Voice is AI-generated</i></div>`;
+<div id="end">${LOGO}<b>aretifi.com</b><p>Free estimates &amp; invoices<br>for trades. No sign-up.</p><i>Voice is AI-generated</i></div>`;
 
 const browser = await chromium.launch();
-const ctx = await browser.newContext({ viewport: { width: 1080, height: 1920 } });
+const ctx = await browser.newContext({ viewport: { width: 1080, height: 1920 }, serviceWorkers: 'block' });
 const page = await ctx.newPage();
 page.setDefaultTimeout(15000);
 page.on('pageerror', (e) => console.log('  page error:', e.message));
 const cdp = await ctx.newCDPSession(page);
 // Keep test visits out of the site's analytics.
 await ctx.route(/googletagmanager|google-analytics|_vercel\/(insights|speed)/, (r) => r.abort());
+if (LOCAL) await ctx.route(`${SITE}/**`, async (r) => r.fulfill({ response: await r.fetch({ url: r.request().url().replace(SITE, LOCAL) }) }));
 await ctx.route(`${SITE}/__stage`, (r) => r.fulfill({ contentType: 'text/html', body: stageHtml }));
 // Reuse the first AI answer so re-renders show the same estimate.
 const aiCache = path.join(CACHE, `ai-${slug}.json`);
@@ -200,7 +215,7 @@ async function scrollTo(target, { secs = 0.6, offset = 90 } = {}) {
     await frame();
   }
 }
-async function tap(loc) {
+async function tap(loc, { press = true } = {}) {
   const b = await loc.boundingBox(); // already in stage pixels
   const to = { x: b.x + b.width / 2, y: b.y + b.height / 2 };
   const from = dot;
@@ -214,7 +229,7 @@ async function tap(loc) {
     await frame();
   }
   for (const s of [0.85, 0.7]) { await draw(to.x, to.y, s, 1); await frame(); }
-  await loc.click();
+  if (press) await loc.click();
   for (const [s, o] of [[0.9, 1], [1.1, 0.7], [1.25, 0.3]]) { await draw(to.x, to.y, s, o); await frame(); }
   await draw(to.x, to.y, 1, 0);
   dot = to;
@@ -230,6 +245,7 @@ async function type(loc, text, secs) {
 // ── The video ───────────────────────────────────────────────────────────────
 try {
   await page.goto(`${SITE}/__stage`, { waitUntil: 'load' });
+  await page.evaluate(() => Promise.all(['700 76px Barlow', '600 54px "Public Sans"'].map((f) => document.fonts.load(f))));
   site = page.frame({ name: 'site' });
   await site.waitForLoadState('networkidle');
   await site.addStyleTag({ content: '::-webkit-scrollbar{display:none}' });
@@ -241,7 +257,8 @@ try {
   await beat('hook', async () => { await hold(1.2); await scrollTo(aiCard, { secs: 1.2 }); });
 
   await beat('describe', async () => {
-    await tap(site.locator('select').first());
+    // Not really pressed: the browser draws its own tiny list over the page.
+    await tap(site.locator('select').first(), { press: false });
     await site.locator('select').first().selectOption(cfg.trade);
     await hold(0.3);
     await type(jobBox, cfg.job, 2.4);
@@ -272,7 +289,7 @@ try {
   await beat('send', async () => {
     await site.getByRole('button', { name: /^Preview & send/ }).click();
     await site.waitForTimeout(900);
-    const send = button(/^Send online/);
+    const send = button('Send a link they can approve');
     await scrollTo(send, { secs: 0.01, offset: 170 });
     await tap(send);
     await site.getByText('Your link is ready').waitFor({ timeout: 15000 });
@@ -306,7 +323,7 @@ try {
   // The demo estimate was only needed for the recording.
   if (docId) {
     const db = createClient(process.env.NEXT_PUBLIC_SUPABASE_URL, process.env.SUPABASE_SERVICE_ROLE_KEY);
-    const { data, error } = await db.storage.from('shared-docs').remove([`${docId}.json`]);
+    const { data, error } = await db.storage.from('shared-docs').remove(['', '.viewed', '.approved'].map((x) => `${docId}${x}.json`));
     console.log(error || !data?.length ? `  Demo estimate ${docId} NOT removed: ${error?.message || 'not found'}` : '  Demo estimate removed');
   }
 }

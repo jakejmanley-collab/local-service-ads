@@ -16,7 +16,7 @@ const faqs = [
   },
   {
     q: 'How does my customer approve the estimate?',
-    a: 'Click “Send online” to get a private link. Text or email it to your customer. They open it on their phone, type their name and tap Approve. You can check the status from the “Sent from this device” list.',
+    a: 'Click “Send a link they can approve” to get a private link. Text or email it to your customer. They open it on their phone, type their name and tap Approve. You can check the status from the “Sent from this device” list.',
   },
   {
     q: 'Can I turn the estimate into an invoice?',
