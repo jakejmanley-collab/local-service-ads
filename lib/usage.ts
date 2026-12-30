@@ -42,9 +42,8 @@ const scramble = (text: string) => createHmac('sha256', process.env.SUPABASE_SER
 
 /** A scrambled visitor id that changes daily, so no IP address is stored. */
 function visitorId(req: Request, day: string) {
-  // Only trust the header the host itself sets. A visitor can fake the others.
-  const host = process.env.VERCEL ? 'x-real-ip' : 'x-nf-client-connecting-ip';
-  let ip = req.headers.get(host) || (process.env.NODE_ENV === 'production' ? '' : req.headers.get('x-forwarded-for')) || 'unknown';
+  // Vercel sets x-real-ip itself, so a visitor can't fake it. On another host, use that host's own header.
+  let ip = req.headers.get('x-real-ip') || req.headers.get('x-forwarded-for')?.split(',')[0]?.trim() || 'unknown';
   // One home or office gets a whole block of IPv6 addresses, so count the block as one visitor.
   if (ip.includes(':') && !ip.startsWith('::ffff:')) {
     const [head, tail = ''] = ip.split('::');

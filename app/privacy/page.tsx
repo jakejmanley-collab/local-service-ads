@@ -37,7 +37,7 @@ export default function PrivacyPage() {
         <section className="space-y-4">
           <h2 className="text-2xl font-black uppercase">4. Data Security and Retention</h2>
           <p className="font-medium text-slate-700">
-            We implement reasonable security measures to protect your personal information. Your account data and generated assets are stored as long as your account remains active. You can delete any document from your account page, which also takes its link offline. To have your whole account deleted, email hello@aretifi.com.
+            We implement reasonable security measures to protect your personal information. Your account data and generated assets are stored as long as your account remains active. You can delete any document from your account page, which also takes its link offline. Backup copies are erased within about 30 days. To have your whole account deleted, email hello@aretifi.com.
           </p>
         </section>
 

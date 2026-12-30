@@ -1,9 +1,0 @@
-# Netlify finds Next.js by itself. This only fixes the versions and commands.
-[build]
-  command = "npm run build"
-  publish = ".next"
-
-[build.environment]
-  NODE_VERSION = "22"
-  # Only the tests and video scripts need these downloads, not the site.
-  PLAYWRIGHT_SKIP_BROWSER_DOWNLOAD = "1"
