@@ -80,6 +80,7 @@ export async function loadRecord(id: string): Promise<SharedDocRecord | null> {
   if (!doc) return null;
   if (notes.error) throw new Error(notes.error.message); // better an error than a wrong status
   const has = (name: string) => notes.data.some((f) => f.name === name);
+  if (!has(`${id}.json`)) return null; // deleted, but the CDN still had a copy
   const rec = doc as SharedDocRecord;
   if (has(`${id}.approved.json`)) return { ...rec, ...(await read(`${id}.approved.json`)), status: 'approved' };
   if (rec.status === 'sent' && has(`${id}.viewed.json`)) return { ...rec, ...(await read(`${id}.viewed.json`)), status: 'viewed' };
