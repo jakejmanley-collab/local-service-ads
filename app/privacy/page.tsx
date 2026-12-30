@@ -16,7 +16,7 @@ export default function PrivacyPage() {
         <section className="space-y-4">
           <h2 className="text-2xl font-black uppercase">1. Information We Collect</h2>
           <p className="font-medium text-slate-700">
-            We collect information you provide directly to us when you create an account, generate marketing assets, or purchase a subscription. This includes your name, email address, business name, phone number, and trade details. Payment processing information is handled securely by our third-party payment processors (e.g., Stripe) and is not stored directly on our servers.
+            We collect information you provide directly to us when you create an account, generate marketing assets, or purchase a subscription. This includes your name, email address, business name, phone number, and trade details. If you use Aretifi Pro, we also store the documents you send and the customer details on them (name, address, email and phone), so they appear in your account and so we can email the payment reminders you ask for. Payment processing information is handled securely by our third-party payment processors (e.g., Stripe) and is not stored directly on our servers.
           </p>
         </section>
 
@@ -30,14 +30,14 @@ export default function PrivacyPage() {
         <section className="space-y-4">
           <h2 className="text-2xl font-black uppercase">3. Data Sharing and Third Parties</h2>
           <p className="font-medium text-slate-700">
-            We do not sell your personal data to third parties. We may share your information with trusted third-party service providers (such as hosting providers and AI API endpoints) strictly for the purpose of fulfilling the Service operations. Your business details may be transmitted to AI language models to generate your customized ad copy and background images.
+            We do not sell your personal data to third parties. We may share your information with trusted third-party service providers (such as Vercel for hosting, Supabase for storage and sign-in, Stripe for payments, Resend for email, and AI API endpoints) strictly for the purpose of fulfilling the Service operations. Your business details may be transmitted to AI language models to generate your customized ad copy and background images.
           </p>
         </section>
 
         <section className="space-y-4">
           <h2 className="text-2xl font-black uppercase">4. Data Security and Retention</h2>
           <p className="font-medium text-slate-700">
-            We implement reasonable security measures to protect your personal information. Your account data and generated assets are stored as long as your account remains active. You may request the deletion of your account and associated data at any time by contacting our support team.
+            We implement reasonable security measures to protect your personal information. Your account data and generated assets are stored as long as your account remains active. You can delete any document from your account page, which also takes its link offline. Backup copies are erased within about 30 days. To have your whole account deleted, email hello@aretifi.com.
           </p>
         </section>
 

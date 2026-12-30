@@ -53,6 +53,21 @@ export async function markViewed(id: string) {
 /** Saves the approval. False means someone had already approved it, and theirs stands. */
 export const saveApproval = (id: string, approval: Approval) => saveNote(`${id}.approved.json`, approval);
 
+/** Takes a shared document offline for good, along with its view and approval. */
+export async function deleteRecord(id: string) {
+  if (!validId(id)) return;
+  const { error } = await getServiceSupabase().storage.from(BUCKET).remove(['', '.viewed', '.approved'].map((x) => `${id}${x}.json`));
+  if (error) throw new Error(error.message);
+}
+
+/** Keeps the owner's Pro list in step. Does nothing for documents sent without an account. */
+export async function noteStatus(id: string, status: 'viewed' | 'approved') {
+  let q = getServiceSupabase().from('pro_docs').update({ status }).eq('id', id);
+  if (status === 'viewed') q = q.eq('status', 'sent'); // never step back from approved
+  const { error } = await q;
+  if (error) console.error('Pro list not updated', id, error.message);
+}
+
 export async function loadRecord(id: string): Promise<SharedDocRecord | null> {
   noStore(); // status changes (viewed/approved) must never come from a cache
   if (!validId(id)) return null;
@@ -65,6 +80,7 @@ export async function loadRecord(id: string): Promise<SharedDocRecord | null> {
   if (!doc) return null;
   if (notes.error) throw new Error(notes.error.message); // better an error than a wrong status
   const has = (name: string) => notes.data.some((f) => f.name === name);
+  if (!has(`${id}.json`)) return null; // deleted, but the CDN still had a copy
   const rec = doc as SharedDocRecord;
   if (has(`${id}.approved.json`)) return { ...rec, ...(await read(`${id}.approved.json`)), status: 'approved' };
   if (rec.status === 'sent' && has(`${id}.viewed.json`)) return { ...rec, ...(await read(`${id}.viewed.json`)), status: 'viewed' };

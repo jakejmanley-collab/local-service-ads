@@ -21,6 +21,8 @@ const LIMITS = {
   image: { visitor: 1, site: 3 },
   doc: { visitor: 40, site: 500 },
   lead: { visitor: 5, site: 200 },
+  login: { visitor: 15, site: 50 }, // sign-in emails
+  code: { visitor: 5, site: 500 }, // sign-in emails to one address, counted by address
 };
 export type UsageKind = keyof typeof LIMITS;
 
@@ -32,10 +34,15 @@ const MESSAGES: Record<UsageKind, { visitor: string; site: string }> = {
   image: { visitor: 'You’ve reached today’s free limit. Please try again tomorrow.', site: 'Free images are used up for today. Please try again tomorrow.' },
   doc: { visitor: 'You’ve reached today’s limit for online links. You can still download the PDF.', site: 'Online links are busy right now. You can still download the PDF.' },
   lead: { visitor: 'That’s enough for today. Please try again tomorrow.', site: 'Please try again tomorrow.' },
+  login: { visitor: 'That’s a lot of sign-in codes for one day. Please try again tomorrow.', site: 'Sign-in is busy right now. Please try again later.' },
+  code: { visitor: 'We’ve already sent several codes to that address today. Use the newest one, or try again tomorrow.', site: 'Sign-in is busy right now. Please try again later.' },
 };
+
+const scramble = (text: string) => createHmac('sha256', process.env.SUPABASE_SERVICE_ROLE_KEY!).update(text).digest('hex').slice(0, 24);
 
 /** A scrambled visitor id that changes daily, so no IP address is stored. */
 function visitorId(req: Request, day: string) {
+  // Vercel sets x-real-ip itself, so a visitor can't fake it. On another host, use that host's own header.
   let ip = req.headers.get('x-real-ip') || req.headers.get('x-forwarded-for')?.split(',')[0]?.trim() || 'unknown';
   // One home or office gets a whole block of IPv6 addresses, so count the block as one visitor.
   if (ip.includes(':') && !ip.startsWith('::ffff:')) {
@@ -45,7 +52,7 @@ function visitorId(req: Request, day: string) {
     const full = ip.includes('::') ? [...h, ...Array(Math.max(0, 8 - h.length - t.length)).fill('0'), ...t] : h;
     ip = full.slice(0, 4).map((x) => x.toLowerCase().replace(/^0+(?=.)/, '')).join(':');
   }
-  return createHmac('sha256', process.env.SUPABASE_SERVICE_ROLE_KEY!).update(`${day}|${ip}`).digest('hex').slice(0, 24);
+  return scramble(`${day}|${ip}`);
 }
 
 type Store = ReturnType<ReturnType<typeof getServiceSupabase>['storage']['from']>;
@@ -81,15 +88,15 @@ async function tidy(store: Store, kind: UsageKind, today: string) {
   }
 }
 
-/** Takes one use. Returns null when it's fine to go ahead, or the reply to send back when it isn't. */
-export async function takeUsage(req: Request, kind: UsageKind): Promise<NextResponse | null> {
+/** Takes one use. Returns null when it's fine to go ahead, or the reply to send back when it isn't. `who` counts by something other than the visitor's address. */
+export async function takeUsage(req: Request, kind: UsageKind, who?: string): Promise<NextResponse | null> {
   const refuse = (error: string, status = 429) => NextResponse.json({ error }, { status });
   const max = LIMITS[kind];
   try {
     const sb = getServiceSupabase();
     const store = sb.storage.from(BUCKET);
     const day = new Date().toISOString().slice(0, 10);
-    const mine = `${kind}/${day}/${visitorId(req, day)}`;
+    const mine = `${kind}/${day}/${who ? scramble(`${day}|${who}`) : visitorId(req, day)}`;
     const everyone = `${kind}/${day}/site`;
 
     const [a, b] = await Promise.all([used(store, mine), used(store, everyone)]);

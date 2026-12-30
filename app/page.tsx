@@ -2,7 +2,6 @@ import type { Metadata } from 'next';
 import Link from 'next/link';
 import { ArrowRight, Check, CheckCircle2 } from 'lucide-react';
 import DocPreview from '@/components/docs/DocPreview';
-import LeadForm from '@/components/docs/LeadForm';
 import { AppSchema, FaqSection, LATE_PAY_STAT } from '@/components/docs/SeoSections';
 import { blankDoc } from '@/lib/docs';
 import { TRADES } from '@/lib/templates';
@@ -36,8 +35,8 @@ const sample = {
 };
 
 const faqs = [
-  { q: 'Is Aretifi really free?', a: 'Yes. Making, downloading and sending estimates, quotes, invoices and receipts is free with no signup. AI help and online links have generous daily limits, so nobody can run up the bill for everyone else. A Pro plan with extras like automatic payment reminders is coming, and the free tools will stay free.' },
-  { q: 'Do I need to create an account?', a: 'No. Your business details are saved on your device, so you can start right away. Accounts that sync across your phone and computer are coming with Pro.' },
+  { q: 'Is Aretifi really free?', a: 'Yes. Making, downloading and sending estimates, quotes, invoices and receipts is free with no signup. AI help and online links have generous daily limits, so nobody can run up the bill for everyone else. Pro is $9 a month and adds automatic payment reminders and an account. The free tools stay free.' },
+  { q: 'Do I need to create an account?', a: 'No. Your business details are saved on your device, so you can start right away. An account comes with Pro, for people who want their jobs saved on every device.' },
   { q: 'How do customers approve or pay?', a: 'Send them the online link by text or email. Estimates have an Approve button and quotes have an Accept button. All of them can show a Pay button that opens your own Stripe, Square, PayPal or Venmo link.' },
   { q: 'Does Aretifi handle my money?', a: 'No. Payments go straight from your customer to your own payment account. Aretifi never holds your money.' },
   { q: 'Which trades is it for?', a: 'Any trade or home service business: general contractors, handymen, plumbers, electricians, HVAC, painters, roofers, lawn care, cleaners, pressure washers and more.' },
@@ -187,14 +186,14 @@ export default function Home() {
               <Link href="/estimate-maker" className="btn btn-primary w-full">Start free</Link>
             </div>
             <div className="p-7 sm:p-9 border-t md:border-t-0 md:border-l border-slate-200">
-              <p className="text-xl font-bold">Pro <span className="font-normal text-slate-500">(coming soon)</span></p>
-              <p className="font-display text-5xl font-bold my-3">$9<span className="text-lg text-slate-500">/mo</span></p>
+              <p className="text-xl font-bold">Pro</p>
+              <p className="font-display text-5xl font-bold my-3">$9<span className="text-lg text-slate-500">/month, or $90 a year</span></p>
               <ul className="space-y-2.5 text-slate-700 mb-7">
-                {['Everything in Free', 'Reminders that send themselves', 'Customers and job history on any device', 'No “Made free at aretifi.com” line'].map((x) => (
-                  <li key={x} className="flex gap-2.5"><Check className="w-5 h-5 mt-0.5 shrink-0 text-slate-400" strokeWidth={2.5} aria-hidden /> {x}</li>
+                {['Everything in Free', 'Email reminders that send themselves', 'Customers and jobs saved on every device', 'No “Made free at aretifi.com” line'].map((x) => (
+                  <li key={x} className="flex gap-2.5"><Check className="w-5 h-5 mt-0.5 shrink-0 text-green-600" strokeWidth={2.5} aria-hidden /> {x}</li>
                 ))}
               </ul>
-              <LeadForm tool="pro-waitlist" cta="Tell me when it’s ready" />
+              <Link href="/pro" className="btn btn-primary w-full">Get Pro</Link>
             </div>
           </div>
         </div>

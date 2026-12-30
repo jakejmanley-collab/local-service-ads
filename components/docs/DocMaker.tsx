@@ -1,6 +1,7 @@
 'use client';
 
 import { useEffect, useState } from 'react';
+import Link from 'next/link';
 import { ListPlus, Plus, X } from 'lucide-react';
 import DocPreview from './DocPreview';
 import SentList, { SentEntry } from './SentList';
@@ -40,6 +41,12 @@ function readJSON<T>(key: string, fallback: T): T {
   }
 }
 
+// Only visitors who have signed in download the account code, so the makers stay quick for everyone else.
+const signedIn = () => { try { return Object.keys(localStorage).some((k) => /^sb-.+-auth-token$/.test(k)); } catch { return false; } };
+const account = () => import('@/components/pro/useAccount');
+
+interface SavedCustomer { key: string; name: string; email: string; phone: string; address: string; lastId: string }
+
 function addDays(iso: string, days: number) {
   const t = Date.parse(`${iso}T00:00:00Z`);
   return Number.isFinite(t) ? new Date(t + days * 86400000).toISOString().slice(0, 10) : '';
@@ -78,6 +85,12 @@ export default function DocMaker({
   const [shareError, setShareError] = useState('');
   const [copied, setCopied] = useState(false);
 
+  // Pro
+  const [pro, setPro] = useState(false);
+  const [customers, setCustomers] = useState<SavedCustomer[]>([]);
+  const [savedToAccount, setSavedToAccount] = useState(false);
+  const [proNote, setProNote] = useState('');
+
   // AI fill
   const [aiTrade, setAiTrade] = useState(presetTrade || '');
   const [aiJob, setAiJob] = useState('');
@@ -94,6 +107,43 @@ export default function DocMaker({
     setSent(readJSON<SentEntry[]>(SENT_KEY, []));
     setLoaded(true);
   }, [kind, presetItems]);
+
+  // Signed in with Pro: bring in saved customers, business details, and a job to copy.
+  useEffect(() => {
+    if (!loaded || !signedIn()) return;
+    let gone = false;
+    (async () => {
+      const query = new URLSearchParams(window.location.search);
+      const copy = query.get('copy'), forCustomer = query.get('customer');
+      try {
+        const [{ api }, { groupCustomers }] = await Promise.all([account(), import('@/components/pro/AccountHome')]);
+        const me = await api('/api/pro/account');
+        const { docs } = me.pro || copy ? await api('/api/pro/docs') : { docs: [] };
+        const from = copy ? ((await api(`/api/pro/docs?id=${encodeURIComponent(copy)}`)).doc as DocData) : null;
+        if (gone) return;
+        setPro(me.pro);
+        const list: SavedCustomer[] = groupCustomers(docs);
+        setCustomers(me.pro ? list : []);
+        const newest = docs.find((x: { kind: DocKind }) => x.kind === kind);
+        const next = newest ? bumpNumber(newest.number) : '';
+        setDoc((d) => {
+          const business = d.business.name || !me.business.name ? d.business : (me.business as BusinessInfo);
+          if (from) {
+            const made = from.kind === kind ? { ...from, date: today(), dueDate: blankDoc(kind).dueDate } : kind === 'invoice' ? toInvoice(from) : kind === 'receipt' ? toReceipt(from) : kind === 'quote' ? toQuote(from) : { ...from, kind };
+            return { ...made, business, number: from.kind === kind ? next || made.number : made.number };
+          }
+          // A second device would otherwise start again at 1001.
+          const number = d.number === blankDoc(kind).number && next ? next : d.number;
+          const c = forCustomer && list.find((x) => x.lastId === forCustomer);
+          return { ...(c ? blankDoc(kind) : d), business, number, ...(c && { customer: { name: c.name, email: c.email, phone: c.phone, address: c.address } }) };
+        });
+        if (copy || forCustomer) window.history.replaceState(null, '', window.location.pathname);
+      } catch (e: any) {
+        if (!gone) setProNote(e.status === 401 ? 'You’ve been signed out. Sign in again to save jobs to your account.' : 'We couldn’t reach your account, so nothing will be saved to it right now.');
+      }
+    })();
+    return () => { gone = true; };
+  }, [loaded, kind]);
 
   // Save as they type.
   useEffect(() => {
@@ -184,15 +234,11 @@ export default function DocMaker({
     }
     setSharing(true);
     try {
-      const res = await fetch('/api/docs', {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ doc }),
-      });
-      const json = await res.json();
-      if (!res.ok) throw new Error(json.error || 'Could not create the link');
+      const json = await send();
+      setSavedToAccount(!!json.saved);
       const url = `${window.location.origin}/d/${json.id}`;
       setShareUrl(url);
+      if (json.saved) return; // it's in their account, so it doesn't go in this device's list too
       const entry: SentEntry = {
         id: json.id,
         key: json.key,
@@ -214,6 +260,14 @@ export default function DocMaker({
     } finally {
       setSharing(false);
     }
+  }
+
+  async function send() {
+    if (pro) return (await account()).api('/api/docs', { method: 'POST', body: { doc } });
+    const res = await fetch('/api/docs', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ doc }) });
+    const json = await res.json();
+    if (!res.ok) throw new Error(json.error || 'Could not create the link');
+    return json;
   }
 
   function saveSent(next: SentEntry[]) {
@@ -384,6 +438,15 @@ export default function DocMaker({
           <div className={card}>
             <p className="font-bold text-lg mb-4">Customer &amp; details</p>
             <div className="grid sm:grid-cols-2 gap-3">
+              {customers.length > 0 && (
+                <div className="sm:col-span-2">
+                  <label className={label} htmlFor="saved-customer">Saved customer</label>
+                  <select id="saved-customer" className={input} value="" onChange={(e) => { const c = customers.find((x) => x.key === e.target.value); if (c) set('customer', { name: c.name, email: c.email, phone: c.phone, address: c.address }); }}>
+                    <option value="">Pick a customer to fill in their details</option>
+                    {customers.map((c) => <option key={c.key} value={c.key}>{c.name}</option>)}
+                  </select>
+                </div>
+              )}
               <div>
                 <label className={label}>Customer name</label>
                 <input className={input} value={doc.customer.name} onChange={(e) => setCust('name', e.target.value)} placeholder="Jane Smith" />
@@ -536,6 +599,8 @@ export default function DocMaker({
               {sharing ? 'Creating link…' : isEstimate ? 'Send a link they can approve' : isQuote ? 'Send a link they can accept' : isReceipt ? 'Send a receipt link' : doc.paymentLink ? 'Send a link they can pay' : 'Send an invoice link'}
             </button>
             {shareError && <p role="alert" className="text-red-700 text-[15px]">{shareError}</p>}
+            {proNote && <p className="text-amber-900 bg-amber-50 rounded-lg p-3 text-[15px]">{proNote} <Link href="/account" className="btn-text">Your account</Link></p>}
+            {pro && doc.kind === 'invoice' && !doc.customer.email.trim() && <p className="text-[15px] text-slate-600">Add your customer’s email and we’ll send reminders if it isn’t paid.</p>}
             {shareUrl && (
               <div className="bg-green-50 rounded-lg p-4 space-y-3">
                 <p className="text-[15px] font-bold text-green-900">Your link is ready. Send it to {doc.customer.name || 'your customer'}:</p>
@@ -563,6 +628,8 @@ export default function DocMaker({
                 </div>
               </div>
             )}
+            {shareUrl && savedToAccount && <p className="text-[15px] text-slate-600">Saved to your account. <Link href="/account" className="btn-text">See your jobs</Link></p>}
+            {shareUrl && !savedToAccount && doc.kind === 'invoice' && <p className="text-[15px] text-slate-600">Want the reminders sent for you? <Link href="/pro" className="btn-text">See Pro</Link></p>}
             <div className="grid grid-cols-2 gap-2">
               <button onClick={() => window.print()} className="btn btn-secondary px-2">
                 Download PDF
@@ -603,7 +670,7 @@ export default function DocMaker({
           </div>
 
           <div className="print-area">
-            <DocPreview doc={doc} />
+            <DocPreview doc={doc} showBranding={!pro} />
           </div>
 
           {sent.length > 0 && <SentList sent={sent} onChange={saveSent} />}

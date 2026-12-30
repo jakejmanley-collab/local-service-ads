@@ -37,7 +37,10 @@ export default function TermsPage() {
         <section className="space-y-4">
           <h2 className="text-2xl font-black uppercase">4. Subscriptions and Payments</h2>
           <p className="font-medium text-slate-700">
-            Certain features require a paid subscription. By providing a payment method, you authorize us to charge the applicable subscription fees on a recurring basis. You may cancel your subscription at any time through your dashboard; however, there are no refunds for partially used billing periods.
+            Making, sending and downloading documents is free. Aretifi Pro is a paid subscription that costs $9 a month or $90 a year, in US dollars. It renews automatically at the end of each month or year until you cancel, and payments are taken by Stripe. You can cancel at any time from your account page. Pro then stays on until the end of the period you have paid for, and there are no refunds for partly used periods, except where the law requires one.
+          </p>
+          <p className="font-medium text-slate-700">
+            Pro emails payment reminders to the customers you name on your invoices. You are responsible for your invoices being correct, for marking them as paid, and for having a real business relationship with the people you send them to. Accounts used to send spam, or to bill people for work they didn&apos;t agree to, will be closed. Reminders depend on email services we don&apos;t control, so we can&apos;t promise that each one is delivered.
           </p>
         </section>
 

@@ -29,7 +29,7 @@ export default async function SharedDocPage({ params }: { params: { id: string }
     <div className="bg-slate-100 min-h-screen py-8 px-4">
       <div className="max-w-3xl mx-auto space-y-4">
         <div className="print-area">
-          <DocPreview doc={doc} />
+          <DocPreview doc={doc} showBranding={!rec.pro} />
         </div>
         <SharedDocActions
           id={rec.id}
@@ -42,12 +42,12 @@ export default async function SharedDocPage({ params }: { params: { id: string }
           businessPhone={doc.business.phone}
           expiredOn={quoteExpired(doc) ? doc.dueDate : undefined}
         />
-        <div className="no-print text-center text-sm text-slate-500 py-4">
+        {!rec.pro && <div className="no-print text-center text-sm text-slate-500 py-4">
           Run a trade business?{' '}
           <Link href={`/${makes}-maker`} className="font-bold text-blue-600 hover:underline">
             Make {makes}s like this free →
           </Link>
-        </div>
+        </div>}
       </div>
     </div>
   );
