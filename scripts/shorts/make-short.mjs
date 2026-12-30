@@ -33,7 +33,9 @@ const OUT = path.join(ROOT, 'output', 'shorts');
 const CACHE = path.join(OUT, 'cache');
 const FRAMES = path.join(OUT, `frames-${slug}`);
 const FPS = 30;
-const GAP = 0.3; // seconds of quiet after each line
+const GAP = 0.12; // seconds of quiet after each line
+const TEMPO = 1.2; // voice speed-up, done here from the saved recording so it costs nothing (Jake found 1.0 too slow)
+const PACE = 1.45; // how much faster than real time the on-screen action plays, so it keeps up with the voice
 fs.mkdirSync(CACHE, { recursive: true });
 fs.rmSync(FRAMES, { recursive: true, force: true });
 fs.mkdirSync(FRAMES, { recursive: true });
@@ -77,10 +79,19 @@ async function voiceLine(text) {
   return file;
 }
 
+// Shortens pauses to 0.15s and speeds the line up without changing its pitch.
+function quicken(file) {
+  const out = file.replace(/\.mp3$/, `-x${TEMPO}.wav`);
+  if (!fs.existsSync(out)) {
+    run(['-y', '-i', file, '-af', `silenceremove=start_periods=1:start_threshold=-45dB:start_silence=0.03:stop_periods=-1:stop_duration=0.15:stop_threshold=-45dB:stop_silence=0.15,atempo=${TEMPO}`, out]);
+  }
+  return out;
+}
+
 const lines = {};
 for (const [beat, text] of Object.entries(cfg.beats)) {
-  const file = withVoice ? await voiceLine(text) : null;
-  lines[beat] = { text, file, secs: file ? duration(file) : text.split(/\s+/).length / 2.7 };
+  const file = withVoice ? quicken(await voiceLine(text)) : null;
+  lines[beat] = { text, file, secs: file ? duration(file) : text.split(/\s+/).length / 3.9 };
 }
 
 // ── Stage: captions on top, the live site in a phone frame below ────────────
@@ -166,7 +177,7 @@ async function frame(still = false) {
   n++;
 }
 // The first few frames are real, so short button animations can finish.
-async function hold(secs) { for (let i = 0; i < Math.round(secs * FPS); i++) await frame(i > 6); }
+async function hold(secs) { for (let i = 0; i < Math.round((secs / PACE) * FPS); i++) await frame(i > 6); }
 async function beat(name, fn) {
   beatNow = name;
   starts[name] = n;
@@ -183,7 +194,7 @@ async function scrollTo(target, { secs = 0.6, offset = 90 } = {}) {
   const from = await site.evaluate(() => document.scrollingElement.scrollTop);
   const to = typeof target === 'number' ? target
     : await target.evaluate((el, o) => Math.max(0, el.getBoundingClientRect().top + document.scrollingElement.scrollTop - o), offset);
-  const k = Math.max(1, Math.round(secs * FPS));
+  const k = Math.max(1, Math.round((secs / PACE) * FPS));
   for (let i = 1; i <= k; i++) {
     await site.evaluate((y) => window.scrollTo({ top: y, behavior: 'instant' }), from + (to - from) * ease(i / k));
     await frame();
@@ -209,7 +220,7 @@ async function tap(loc) {
   dot = to;
 }
 async function type(loc, text, secs) {
-  const k = Math.max(1, Math.round(secs * FPS));
+  const k = Math.max(1, Math.round((secs / PACE) * FPS));
   for (let i = 1; i <= k; i++) {
     await loc.fill(text.slice(0, Math.ceil((text.length * i) / k)));
     await frame();
@@ -285,7 +296,7 @@ try {
 
   await beat('cta', async () => {
     await page.evaluate(() => { document.getElementById('end').style.display = 'flex'; });
-    await hold(lines.cta.secs + 1);
+    await hold((lines.cta.secs + 0.8) * PACE); // the address stays up a moment after the voice ends
   });
 } catch (e) {
   await page.screenshot({ path: path.join(OUT, 'failed.jpg'), type: 'jpeg' });
